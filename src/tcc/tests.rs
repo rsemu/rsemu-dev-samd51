@@ -507,7 +507,7 @@
         t.poke(0x00, ENABLE);
         t.peripheral().pulses.lock().clear();
         periph::run_for(&t, 40);
-        let pulses = core::mem::take(&mut *t.peripheral().pulses.lock());
+        let pulses = ::core::mem::take(&mut *t.peripheral().pulses.lock());
         let mc0 = pulses.iter().filter(|&&l| l == L_DMA_MC0).count();
         let mc1 = pulses.iter().filter(|&&l| l == L_DMA_MC0 + 1).count();
         let ovf = pulses.iter().filter(|&&l| l == L_DMA_OVF).count();
@@ -524,7 +524,7 @@
         t.poke(0x00, ENABLE);
         t.peripheral().pulses.lock().clear();
         periph::run_for(&t, 40);
-        let pulses = core::mem::take(&mut *t.peripheral().pulses.lock());
+        let pulses = ::core::mem::take(&mut *t.peripheral().pulses.lock());
         assert_eq!(pulses.iter().filter(|&&l| l == L_DMA_MC0).count(), 4);
         assert_eq!(pulses.iter().filter(|&&l| l == L_DMA_OVF).count(), 4);
     }

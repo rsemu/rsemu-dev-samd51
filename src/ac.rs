@@ -411,7 +411,7 @@ impl State {
             (false, false) => WSTATE_BELOW,
             _ => WSTATE_INSIDE,
         };
-        let old = core::mem::replace(&mut self.wstate, w);
+        let old = ::core::mem::replace(&mut self.wstate, w);
         if old == w {
             return;
         }
@@ -699,7 +699,7 @@ impl Peripheral for Ac {
             let mut s = self.state.lock();
             let x = line as usize;
             let high = level.is_high();
-            let old = core::mem::replace(&mut s.comp[x].soc_in, high);
+            let old = ::core::mem::replace(&mut s.comp[x].soc_in, high);
             let edge = if s.evctrl & INVEI[x] != 0 { old && !high } else { !old && high };
             if edge && s.evctrl & COMPEI[x] != 0 {
                 s.start_single(x, false);

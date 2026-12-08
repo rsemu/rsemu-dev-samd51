@@ -192,7 +192,7 @@ impl Engine {
         let word = |w: u32| u32::from_be_bytes(w.to_le_bytes());
         match algo {
             SHA1 => Some(Engine::Sha1(match user {
-                Some(u) => core::array::from_fn(|i| word(u[i])),
+                Some(u) => ::core::array::from_fn(|i| word(u[i])),
                 None => H_SHA1,
             })),
             SHA256 | SHA224 => {
@@ -200,7 +200,7 @@ impl Engine {
                 let init = if algo == SHA256 { H_SHA256 } else { H_SHA224 };
                 Some(Engine::Sha2(
                     match user {
-                        Some(u) => core::array::from_fn(|i| word(u[i])),
+                        Some(u) => ::core::array::from_fn(|i| word(u[i])),
                         None => init,
                     },
                     len,

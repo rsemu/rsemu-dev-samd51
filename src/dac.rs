@@ -742,7 +742,7 @@ impl Peripheral for Dac {
         let pulses = {
             let mut s = self.state.lock();
             let high = level.is_high();
-            let old = core::mem::replace(&mut s.ch[n].start_in, high);
+            let old = ::core::mem::replace(&mut s.ch[n].start_in, high);
             let edge = if s.evctrl & INVEI[n] != 0 { old && !high } else { !old && high };
             // In differential mode DAC0's event drives the pair.
             let ch = if s.diff() { 0 } else { n };

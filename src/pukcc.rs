@@ -276,7 +276,7 @@ fn rom() -> [u8; ROM_BYTES as usize] {
 mod mp {
     use alloc::vec;
     use alloc::vec::Vec;
-    use core::cmp::Ordering;
+    use ::core::cmp::Ordering;
 
     #[derive(Debug, Clone, PartialEq, Eq, Default)]
     pub(super) struct N(pub(super) Vec<u32>);
@@ -501,8 +501,8 @@ mod mp {
             while !r1.is_zero() {
                 let (q, r) = r0.divrem(&r1);
                 let t = t0.submod(&q.mulmod(&t1, m), m);
-                r0 = core::mem::replace(&mut r1, r);
-                t0 = core::mem::replace(&mut t1, t);
+                r0 = ::core::mem::replace(&mut r1, r);
+                t0 = ::core::mem::replace(&mut t1, t);
             }
             (r0, t0)
         }
@@ -708,7 +708,7 @@ impl Call<'_, '_> {
     }
 
     /// The Crypto RAM span `{nu1, len}` as a byte range, checked.
-    fn span(&self, nu1: u16, len: usize) -> core::result::Result<core::ops::Range<usize>, Fail> {
+    fn span(&self, nu1: u16, len: usize) -> ::core::result::Result<::core::ops::Range<usize>, Fail> {
         if !nu1.is_multiple_of(4) {
             return Err(BAD_ALIGNMENT);
         }
@@ -720,23 +720,23 @@ impl Call<'_, '_> {
         Ok(off..off + len)
     }
 
-    fn get(&self, nu1: u16, len: usize) -> core::result::Result<N, Fail> {
+    fn get(&self, nu1: u16, len: usize) -> ::core::result::Result<N, Fail> {
         let r = self.span(nu1, len)?;
         Ok(N::from_le(&self.cram[r]))
     }
 
-    fn bytes(&self, nu1: u16, len: usize) -> core::result::Result<Vec<u8>, Fail> {
+    fn bytes(&self, nu1: u16, len: usize) -> ::core::result::Result<Vec<u8>, Fail> {
         let r = self.span(nu1, len)?;
         Ok(self.cram[r].to_vec())
     }
 
-    fn put(&mut self, nu1: u16, len: usize, v: &N) -> core::result::Result<(), Fail> {
+    fn put(&mut self, nu1: u16, len: usize, v: &N) -> ::core::result::Result<(), Fail> {
         let r = self.span(nu1, len)?;
         self.cram[r].copy_from_slice(&v.to_le(len));
         Ok(())
     }
 
-    fn put_bytes(&mut self, nu1: u16, src: &[u8]) -> core::result::Result<(), Fail> {
+    fn put_bytes(&mut self, nu1: u16, src: &[u8]) -> ::core::result::Result<(), Fail> {
         let r = self.span(nu1, src.len())?;
         self.cram[r].copy_from_slice(src);
         Ok(())
@@ -744,7 +744,7 @@ impl Call<'_, '_> {
 
     /// A length a service takes: a multiple of four in `[4, 0xffc]` (or
     /// `[12, 0xffc]` for a modulus).
-    fn length(len: u16, min: u16) -> core::result::Result<usize, Fail> {
+    fn length(len: u16, min: u16) -> ::core::result::Result<usize, Fail> {
         if len < min || len > 0xffc || !len.is_multiple_of(4) {
             Err(WRONG_LENGTH)
         } else {
@@ -764,7 +764,7 @@ impl Call<'_, '_> {
 
     // -- the services ------------------------------------------------------
 
-    fn self_test(&mut self) -> core::result::Result<u16, Fail> {
+    fn self_test(&mut self) -> ::core::result::Result<u16, Fail> {
         self.cram.iter_mut().for_each(|b| *b = 0);
         let mut out = [0u8; 17];
         out[0..4].copy_from_slice(&PUKCL_VERSION.to_le_bytes());
@@ -776,7 +776,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn swap(&mut self) -> core::result::Result<u16, Fail> {
+    fn swap(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, y) = (self.u16_at(6), self.u16_at(8));
         let len = Self::length(self.u16_at(16), 4)?;
         let (a, b) = (self.bytes(x, len)?, self.bytes(y, len)?);
@@ -785,7 +785,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn fill(&mut self) -> core::result::Result<u16, Fail> {
+    fn fill(&mut self) -> ::core::result::Result<u16, Fail> {
         let r = self.u16_at(12);
         let len = Self::length(self.u16_at(14), 4)?;
         let value = self.u32_at(16).to_le_bytes();
@@ -796,7 +796,7 @@ impl Call<'_, '_> {
 
     /// FastCopy and CondCopy share a layout: X at 6, R at 12, R's length at
     /// 14, X's at 16.
-    fn copy(&mut self) -> core::result::Result<u16, Fail> {
+    fn copy(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, r) = (self.u16_at(6), self.u16_at(12));
         let rlen = Self::length(self.u16_at(14), 4)?;
         let mut out = vec![0u8; rlen];
@@ -811,7 +811,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn cond_copy(&mut self) -> core::result::Result<u16, Fail> {
+    fn cond_copy(&mut self) -> ::core::result::Result<u16, Fail> {
         let carry = self.specific & CARRY_IN != 0;
         let go = match self.option {
             0 => true,
@@ -823,7 +823,7 @@ impl Call<'_, '_> {
         if go { self.copy() } else { Ok(OK) }
     }
 
-    fn comp(&mut self) -> core::result::Result<u16, Fail> {
+    fn comp(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, y) = (self.u16_at(6), self.u16_at(8));
         let ylen = Self::length(self.u16_at(14), 4)?;
         let xlen = Self::length(self.u16_at(16), 4)?;
@@ -837,13 +837,13 @@ impl Call<'_, '_> {
         // comparing degrees (§43.3.7.1.1) whenever the degrees differ.
         let xv = if self.gf2n() { gf2::add(&xv, &cin) } else { xv.add(&cin) };
         let yv = self.get(y, ylen)?;
-        let borrow = yv.cmp(&xv) == core::cmp::Ordering::Less;
+        let borrow = yv.cmp(&xv) == ::core::cmp::Ordering::Less;
         self.flags(borrow, yv == xv);
         Ok(OK)
     }
 
     /// The carry operand the options' carry field and `CarryIn` give.
-    fn carry_operand(&self) -> core::result::Result<i64, Fail> {
+    fn carry_operand(&self) -> ::core::result::Result<i64, Fail> {
         let cin = i64::from(self.specific & CARRY_IN != 0);
         let field = (self.option >> 2) & 0x3f;
         let cin = if field & 0x10 != 0 {
@@ -864,7 +864,7 @@ impl Call<'_, '_> {
 
     /// `[Z] ± (product + carry) mod 2^(8·len)` with the flags, for Smult,
     /// Fmult and Square: the operation from the multiplier option.
-    fn accumulate(&mut self, product: &N, z: Option<u16>, len: usize) -> core::result::Result<N, Fail> {
+    fn accumulate(&mut self, product: &N, z: Option<u16>, len: usize) -> ::core::result::Result<N, Fail> {
         let carry = self.carry_operand()?;
         if self.gf2n() {
             // Over GF(2ⁿ) every sum is an XOR, so the carry operand is the
@@ -879,7 +879,7 @@ impl Call<'_, '_> {
             self.flags(false, value.is_zero());
             return Ok(value);
         }
-        let wrap = N(core::iter::repeat_n(0u32, len / 4).chain(core::iter::once(1)).collect());
+        let wrap = N(::core::iter::repeat_n(0u32, len / 4).chain(::core::iter::once(1)).collect());
         let mut term = product.clone();
         let mut negative = false;
         if carry > 0 {
@@ -917,7 +917,7 @@ impl Call<'_, '_> {
                 if negative {
                     let (q, r) = zv.add(&term).divrem(&wrap);
                     (r, !q.is_zero())
-                } else if zv.cmp(&term) == core::cmp::Ordering::Less {
+                } else if zv.cmp(&term) == ::core::cmp::Ordering::Less {
                     (zv.add(&wrap).sub(&term.rem(&wrap)).rem(&wrap), true)
                 } else {
                     (zv.sub(&term), false)
@@ -930,7 +930,7 @@ impl Call<'_, '_> {
     }
 
     /// The reduction option of a multiplication: the modulus, or none.
-    fn reduction(&mut self, mod_at: u32, len_at: u32) -> core::result::Result<Option<(u16, usize, N)>, Fail> {
+    fn reduction(&mut self, mod_at: u32, len_at: u32) -> ::core::result::Result<Option<(u16, usize, N)>, Fail> {
         if self.option & 0x0f00 == 0 {
             return Ok(None);
         }
@@ -959,7 +959,7 @@ impl Call<'_, '_> {
 
     /// Smult: with a reduction the result goes to X and R is left holding
     /// the unreduced value (§43.3.4.7.4, notes 2 and 3).
-    fn smult(&mut self) -> core::result::Result<u16, Fail> {
+    fn smult(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, rlen_raw, z, r) = (self.u16_at(6), self.u16_at(8), self.u16_at(10), self.u16_at(12));
         let xlen = Self::length(self.u16_at(14), 4)?;
         let rlen = Self::length(rlen_raw, 4)?;
@@ -973,7 +973,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn fmult(&mut self) -> core::result::Result<u16, Fail> {
+    fn fmult(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, y, z, r) = (self.u16_at(6), self.u16_at(8), self.u16_at(10), self.u16_at(12));
         let xlen = Self::length(self.u16_at(14), 4)?;
         let ylen = Self::length(self.u16_at(16), 4)?;
@@ -986,7 +986,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn square(&mut self) -> core::result::Result<u16, Fail> {
+    fn square(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, z, r) = (self.u16_at(6), self.u16_at(10), self.u16_at(12));
         let xlen = Self::length(self.u16_at(16), 4)?;
         let xv = self.get(x, xlen)?;
@@ -998,7 +998,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn div(&mut self) -> core::result::Result<u16, Fail> {
+    fn div(&mut self) -> ::core::result::Result<u16, Fail> {
         let (m, mlen_raw, r, quo, num) = (
             self.u16_at(0),
             self.u16_at(4),
@@ -1024,7 +1024,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn gcd(&mut self) -> core::result::Result<u16, Fail> {
+    fn gcd(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, y, a, z) = (self.u16_at(6), self.u16_at(8), self.u16_at(10), self.u16_at(12));
         let len = Self::length(self.u16_at(14), 4)?;
         let (xv, yv) = (self.get(x, len)?, self.get(y, len)?);
@@ -1041,7 +1041,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn redmod(&mut self) -> core::result::Result<u16, Fail> {
+    fn redmod(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, cns, nlen_raw, r, x) = (
             self.u16_at(0),
             self.u16_at(2),
@@ -1080,7 +1080,7 @@ impl Call<'_, '_> {
     /// an 8-bit mask over every byte, the spill word included (§43.3.5.2.4,
     /// note 5). The area starts with that spill word, the exponent itself
     /// following it (note 2).
-    fn exponent(&mut self, at: u32, len: usize) -> core::result::Result<Vec<u8>, Fail> {
+    fn exponent(&mut self, at: u32, len: usize) -> ::core::result::Result<Vec<u8>, Fail> {
         if !at.is_multiple_of(4) {
             return Err(BAD_ALIGNMENT);
         }
@@ -1094,7 +1094,7 @@ impl Call<'_, '_> {
         Ok(e)
     }
 
-    fn expmod(&mut self) -> core::result::Result<u16, Fail> {
+    fn expmod(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, nb) = (self.u16_at(0), self.u16_at(2));
         let exp_at = self.u32_at(8);
         let nlen = Self::length(self.u16_at(12), 12)?;
@@ -1114,7 +1114,7 @@ impl Call<'_, '_> {
 
     // -- ECC ---------------------------------------------------------------
 
-    fn point(&self, at: u16, len: usize) -> core::result::Result<Jac, Fail> {
+    fn point(&self, at: u16, len: usize) -> ::core::result::Result<Jac, Fail> {
         Ok(Jac {
             x: self.get(at, len + 4)?,
             y: self.get(at + (len + 4) as u16, len + 4)?,
@@ -1122,15 +1122,15 @@ impl Call<'_, '_> {
         })
     }
 
-    fn put_point(&mut self, at: u16, len: usize, pt: &Jac) -> core::result::Result<(), Fail> {
+    fn put_point(&mut self, at: u16, len: usize, pt: &Jac) -> ::core::result::Result<(), Fail> {
         self.put(at, len + 4, &pt.x)?;
         self.put(at + (len + 4) as u16, len + 4, &pt.y)?;
         self.put(at + 2 * (len + 4) as u16, len + 4, &pt.z)
     }
 
-    fn curve(&self, nb: u16, len: usize, a: Option<u16>) -> core::result::Result<Curve, Fail> {
+    fn curve(&self, nb: u16, len: usize, a: Option<u16>) -> ::core::result::Result<Curve, Fail> {
         let p = self.get(nb, len + 4)?;
-        if p.cmp(&N::from_u64(3)) != core::cmp::Ordering::Greater {
+        if p.cmp(&N::from_u64(3)) != ::core::cmp::Ordering::Greater {
             return Err(MALFORMED_MODULUS);
         }
         let a = match a {
@@ -1148,7 +1148,7 @@ impl Call<'_, '_> {
         }
     }
 
-    fn ecc_add(&mut self) -> core::result::Result<u16, Fail> {
+    fn ecc_add(&mut self) -> ::core::result::Result<u16, Fail> {
         let (a, b, nb) = (self.u16_at(0), self.u16_at(2), self.u16_at(4));
         let len = Self::length(self.u16_at(8), 12)?;
         let c = self.curve(nb, len, None)?;
@@ -1163,7 +1163,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn ecc_addsub(&mut self) -> core::result::Result<u16, Fail> {
+    fn ecc_addsub(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, a, b) = (self.u16_at(0), self.u16_at(4), self.u16_at(6), self.u16_at(8));
         let len = Self::length(len_raw, 12)?;
         let op = self.u16_at(14);
@@ -1180,7 +1180,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn ecc_dbl(&mut self) -> core::result::Result<u16, Fail> {
+    fn ecc_dbl(&mut self) -> ::core::result::Result<u16, Fail> {
         let (a, nb, ab) = (self.u16_at(0), self.u16_at(2), self.u16_at(6));
         let len = Self::length(self.u16_at(10), 12)?;
         let c = self.curve(nb, len, Some(ab))?;
@@ -1190,7 +1190,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn ecc_mul(&mut self) -> core::result::Result<u16, Fail> {
+    fn ecc_mul(&mut self) -> ::core::result::Result<u16, Fail> {
         let (a, nb, kb, ab) = (self.u16_at(0), self.u16_at(2), self.u16_at(6), self.u16_at(8));
         let len = Self::length(self.u16_at(12), 12)?;
         let klen = Self::length(self.u16_at(14), 4)?;
@@ -1202,7 +1202,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn conv_to_affine(&mut self) -> core::result::Result<u16, Fail> {
+    fn conv_to_affine(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, a) = (self.u16_at(0), self.u16_at(4), self.u16_at(6));
         let len = Self::length(len_raw, 12)?;
         let c = self.curve(nb, len, None)?;
@@ -1215,7 +1215,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn conv_to_projective(&mut self) -> core::result::Result<u16, Fail> {
+    fn conv_to_projective(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, a) = (self.u16_at(0), self.u16_at(4), self.u16_at(6));
         let len = Self::length(len_raw, 12)?;
         let c = self.curve(nb, len, None)?;
@@ -1229,7 +1229,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn randomise(&mut self) -> core::result::Result<u16, Fail> {
+    fn randomise(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, a, rb) = (self.u16_at(0), self.u16_at(4), self.u16_at(6), self.u16_at(8));
         let len = Self::length(len_raw, 12)?;
         let c = self.curve(nb, len, None)?;
@@ -1249,7 +1249,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn on_curve(&mut self) -> core::result::Result<u16, Fail> {
+    fn on_curve(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, ab, bb, pt) = (
             self.u16_at(0),
             self.u16_at(4),
@@ -1277,7 +1277,7 @@ impl Call<'_, '_> {
     /// FIPS 186 verification: `true` if `(r, s)` signs `e`.
     fn ecdsa_verify(c: &Curve, g: &Jac, q: &Jac, n: &N, e: &N, r: &N, s: &N) -> bool {
         let one = N::from_u64(1);
-        let in_range = |v: &N| v.cmp(&one) != core::cmp::Ordering::Less && v.cmp(n) == core::cmp::Ordering::Less;
+        let in_range = |v: &N| v.cmp(&one) != ::core::cmp::Ordering::Less && v.cmp(n) == ::core::cmp::Ordering::Less;
         if !in_range(r) || !in_range(s) {
             return false;
         }
@@ -1291,7 +1291,7 @@ impl Call<'_, '_> {
         }
     }
 
-    fn dsa_verify(&mut self) -> core::result::Result<u16, Fail> {
+    fn dsa_verify(&mut self) -> ::core::result::Result<u16, Fail> {
         let (ga, ob, nb, _cns, qb, sig, ab, hb) = (
             self.u16_at(0),
             self.u16_at(2),
@@ -1324,11 +1324,11 @@ impl Call<'_, '_> {
     /// QuickVerify takes 32-bit pointers: modulus with `Cns` behind it, the
     /// generator, the public key, the signature, the order, `a` with the
     /// workspace behind it, and the hash.
-    fn dsa_quick_verify(&mut self) -> core::result::Result<u16, Fail> {
+    fn dsa_quick_verify(&mut self) -> ::core::result::Result<u16, Fail> {
         let ptrs: Vec<u32> = (0..7).map(|i| self.u32_at(4 * i)).collect();
         let len = Self::length(self.u16_at(28), 12)?;
         let slen = Self::length(self.u16_at(30), 4)?;
-        let nu1 = |addr: u32| -> core::result::Result<u16, Fail> {
+        let nu1 = |addr: u32| -> ::core::result::Result<u16, Fail> {
             if addr & 0xffff_0000 != NU1_HIGH {
                 return Err(NOT_IN_CRAM);
             }
@@ -1360,7 +1360,7 @@ impl Call<'_, '_> {
         })
     }
 
-    fn dsa_generate(&mut self) -> core::result::Result<u16, Fail> {
+    fn dsa_generate(&mut self) -> ::core::result::Result<u16, Fail> {
         let (ga, ob, nb, _cns, db, kb, ab, hb) = (
             self.u16_at(0),
             self.u16_at(2),
@@ -1380,7 +1380,7 @@ impl Call<'_, '_> {
         }
         let k = self.get(kb, slen + 4)?;
         let one = N::from_u64(1);
-        if k.cmp(&one) == core::cmp::Ordering::Less || k.cmp(&n) != core::cmp::Ordering::Less {
+        if k.cmp(&one) == ::core::cmp::Ordering::Less || k.cmp(&n) != ::core::cmp::Ordering::Less {
             return Ok(WRONG_SELECT_NUMBER);
         }
         let g = Self::reduce_point(&c, self.point(ga, len)?);
@@ -1411,7 +1411,7 @@ impl Call<'_, '_> {
 
     /// The modulus polynomial `P[X]`, `len + 4` bytes at `nb`, which must
     /// have a degree of at least one.
-    fn poly_modulus(&self, nb: u16, len: usize) -> core::result::Result<N, Fail> {
+    fn poly_modulus(&self, nb: u16, len: usize) -> ::core::result::Result<N, Fail> {
         let p = self.get(nb, len + 4)?;
         if p.bits() < 2 {
             return Err(MALFORMED_MODULUS);
@@ -1421,9 +1421,9 @@ impl Call<'_, '_> {
 
     /// The curve: `P[X]` at `nb`, and `a` and `b` at the given places (a
     /// service that does not need one gets zero).
-    fn bin_curve(&self, nb: u16, len: usize, a: Option<u16>, b: Option<u16>) -> core::result::Result<gf2::Bin, Fail> {
+    fn bin_curve(&self, nb: u16, len: usize, a: Option<u16>, b: Option<u16>) -> ::core::result::Result<gf2::Bin, Fail> {
         let p = self.poly_modulus(nb, len)?;
-        let get = |at: Option<u16>| -> core::result::Result<N, Fail> {
+        let get = |at: Option<u16>| -> ::core::result::Result<N, Fail> {
             Ok(match at {
                 Some(at) => gf2::rem(&self.get(at, len + 4)?, &p),
                 None => N::zero(),
@@ -1434,18 +1434,18 @@ impl Call<'_, '_> {
     }
 
     /// The López–Dahab point at `at`, reduced, as `(X, Y, Z)`.
-    fn ld_point(&self, c: &gf2::Bin, at: u16, len: usize) -> core::result::Result<(N, N, N), Fail> {
+    fn ld_point(&self, c: &gf2::Bin, at: u16, len: usize) -> ::core::result::Result<(N, N, N), Fail> {
         let pt = self.point(at, len)?;
         Ok((gf2::rem(&pt.x, &c.p), gf2::rem(&pt.y, &c.p), gf2::rem(&pt.z, &c.p)))
     }
 
-    fn bin_point(&self, c: &gf2::Bin, at: u16, len: usize) -> core::result::Result<gf2::Pt, Fail> {
+    fn bin_point(&self, c: &gf2::Bin, at: u16, len: usize) -> ::core::result::Result<gf2::Pt, Fail> {
         let (x, y, z) = self.ld_point(c, at, len)?;
         Ok(c.ld_to_affine(&x, &y, &z))
     }
 
     /// Write an affine point back as `(x, y, 1)`, or infinity as `(1, 1, 0)`.
-    fn put_bin_point(&mut self, at: u16, len: usize, pt: &gf2::Pt) -> core::result::Result<(), Fail> {
+    fn put_bin_point(&mut self, at: u16, len: usize, pt: &gf2::Pt) -> ::core::result::Result<(), Fail> {
         let one = N::from_u64(1);
         let out = match pt {
             Some((x, y)) => Jac {
@@ -1462,7 +1462,7 @@ impl Call<'_, '_> {
         self.put_point(at, len, &out)
     }
 
-    fn gf2_add(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_add(&mut self) -> ::core::result::Result<u16, Fail> {
         let (a, b, nb, ab) = (self.u16_at(0), self.u16_at(2), self.u16_at(4), self.u16_at(12));
         let len = Self::length(self.u16_at(8), 12)?;
         let c = self.bin_curve(nb, len, Some(ab), None)?;
@@ -1471,7 +1471,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn gf2_dbl(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_dbl(&mut self) -> ::core::result::Result<u16, Fail> {
         let (a, nb, ab) = (self.u16_at(0), self.u16_at(2), self.u16_at(6));
         let len = Self::length(self.u16_at(10), 12)?;
         let c = self.bin_curve(nb, len, Some(ab), Some(ab + (len + 4) as u16))?;
@@ -1480,7 +1480,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn gf2_mul(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_mul(&mut self) -> ::core::result::Result<u16, Fail> {
         let (a, nb, kb, ab) = (self.u16_at(0), self.u16_at(2), self.u16_at(6), self.u16_at(8));
         let len = Self::length(self.u16_at(12), 12)?;
         let klen = Self::length(self.u16_at(14), 4)?;
@@ -1493,7 +1493,7 @@ impl Call<'_, '_> {
 
     /// The two conversions and the randomisation share a layout: P at 0,
     /// its length at 4, the point at 6, the random number at 8.
-    fn gf2_to_affine(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_to_affine(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, a) = (self.u16_at(0), self.u16_at(4), self.u16_at(6));
         let len = Self::length(len_raw, 12)?;
         let c = self.bin_curve(nb, len, None, None)?;
@@ -1505,7 +1505,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn gf2_to_projective(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_to_projective(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, a) = (self.u16_at(0), self.u16_at(4), self.u16_at(6));
         let len = Self::length(len_raw, 12)?;
         let c = self.bin_curve(nb, len, None, None)?;
@@ -1514,7 +1514,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn gf2_randomise(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_randomise(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, a, rb) = (self.u16_at(0), self.u16_at(4), self.u16_at(6), self.u16_at(8));
         let len = Self::length(len_raw, 12)?;
         let c = self.bin_curve(nb, len, None, None)?;
@@ -1534,7 +1534,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn gf2_on_curve(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_on_curve(&mut self) -> ::core::result::Result<u16, Fail> {
         let (nb, len_raw, ab, bb, pt) = (
             self.u16_at(0),
             self.u16_at(4),
@@ -1553,7 +1553,7 @@ impl Call<'_, '_> {
     /// The ECDSA blocks over GF(2ⁿ): the generator at 0, its order at 2, P
     /// at 4, the key (private or public) at 8, k or the signature at 10, a
     /// and b at 12, the hash at 14, the lengths at 18 and 20.
-    fn gf2_dsa_common(&mut self) -> core::result::Result<(gf2::Bin, gf2::Pt, N, usize, usize), Fail> {
+    fn gf2_dsa_common(&mut self) -> ::core::result::Result<(gf2::Bin, gf2::Pt, N, usize, usize), Fail> {
         let (ga, ob, nb, ab) = (self.u16_at(0), self.u16_at(2), self.u16_at(4), self.u16_at(12));
         let len = Self::length(self.u16_at(18), 12)?;
         let slen = Self::length(self.u16_at(20), 4)?;
@@ -1566,11 +1566,11 @@ impl Call<'_, '_> {
         Ok((c, g, n, len, slen))
     }
 
-    fn gf2_dsa_generate(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_dsa_generate(&mut self) -> ::core::result::Result<u16, Fail> {
         let (ga, db, kb, hb) = (self.u16_at(0), self.u16_at(8), self.u16_at(10), self.u16_at(14));
         let (c, g, n, len, slen) = self.gf2_dsa_common()?;
         let k = self.get(kb, slen + 4)?;
-        if k.is_zero() || k.cmp(&n) != core::cmp::Ordering::Less {
+        if k.is_zero() || k.cmp(&n) != ::core::cmp::Ordering::Less {
             return Ok(WRONG_SELECT_NUMBER);
         }
         // r is x(kG) read as an integer, modulo n (FIPS 186-4 §6.4).
@@ -1593,7 +1593,7 @@ impl Call<'_, '_> {
         Ok(OK)
     }
 
-    fn gf2_dsa_verify(&mut self) -> core::result::Result<u16, Fail> {
+    fn gf2_dsa_verify(&mut self) -> ::core::result::Result<u16, Fail> {
         let (qb, sig, hb) = (self.u16_at(8), self.u16_at(10), self.u16_at(14));
         let (c, g, n, len, slen) = self.gf2_dsa_common()?;
         let q = self.bin_point(&c, qb, len)?;
@@ -1601,7 +1601,7 @@ impl Call<'_, '_> {
         let s = self.get(sig + (slen + 4) as u16, slen + 4)?;
         let e = self.get(hb, slen + 4)?;
         let one = N::from_u64(1);
-        let in_range = |v: &N| v.cmp(&one) != core::cmp::Ordering::Less && v.cmp(&n) == core::cmp::Ordering::Less;
+        let in_range = |v: &N| v.cmp(&one) != ::core::cmp::Ordering::Less && v.cmp(&n) == ::core::cmp::Ordering::Less;
         let good = in_range(&r)
             && in_range(&s)
             && s.invmod(&n).is_some_and(|w| {
@@ -1621,7 +1621,7 @@ impl Call<'_, '_> {
     /// `nu1PrecompBase`; X on `2·u2ModLength` bytes at `nu1XBase`, which
     /// receives the result (Figures 43-2 to 43-5). The result is Garner's
     /// recombination with the caller's `Rval`.
-    fn crt(&mut self) -> core::result::Result<u16, Fail> {
+    fn crt(&mut self) -> ::core::result::Result<u16, Fail> {
         let (x, mb, pre) = (self.u16_at(0), self.u16_at(2), self.u16_at(4));
         let exp_at = self.u32_at(8);
         let len = Self::length(self.u16_at(12), 12)?;
@@ -1650,8 +1650,8 @@ impl Call<'_, '_> {
     /// Algorithm 4.24).
     fn probably_prime(&mut self, n: &N, rounds: u8) -> bool {
         let two = N::from_u64(2);
-        if n.cmp(&N::from_u64(4)) == core::cmp::Ordering::Less {
-            return n.cmp(&two) != core::cmp::Ordering::Less;
+        if n.cmp(&N::from_u64(4)) == ::core::cmp::Ordering::Less {
+            return n.cmp(&two) != ::core::cmp::Ordering::Less;
         }
         if !n.bit(0) {
             return false;
@@ -1692,7 +1692,7 @@ impl Call<'_, '_> {
     /// PrimeGen (§43.3.5.3): test N, or search upwards from it for a
     /// probable prime — odd candidates only, stopping past `u2MaxIncrement`
     /// or past `u2NLength` bytes.
-    fn prime_gen(&mut self) -> core::result::Result<u16, Fail> {
+    fn prime_gen(&mut self) -> ::core::result::Result<u16, Fail> {
         let nb = self.u16_at(2);
         let len = Self::length(self.u16_at(12), 12)?;
         let mut rounds = [0u8; 1];
@@ -1711,7 +1711,7 @@ impl Call<'_, '_> {
         }
         let mut cand = if seed.bit(0) { seed.clone() } else { seed.add(&N::from_u64(1)) };
         let limit = seed.add(&max_inc);
-        while cand.cmp(&limit) != core::cmp::Ordering::Greater && cand.bits() <= 8 * len {
+        while cand.cmp(&limit) != ::core::cmp::Ordering::Greater && cand.bits() <= 8 * len {
             if self.probably_prime(&cand, rounds[0]) {
                 self.put(nb, len + 4, &cand)?;
                 return Ok(NUMBER_IS_PRIME);
@@ -1740,7 +1740,7 @@ impl Call<'_, '_> {
     /// deterministic generator — FIPS 186-2 Change Notice 1, Algorithm 1,
     /// with its two inner rounds taking `XSeed[0]` and `XSeed[1]` (equal
     /// seeds being FIPS 186-2's own form, as the data sheet says).
-    fn rng(&mut self) -> core::result::Result<u16, Fail> {
+    fn rng(&mut self) -> ::core::result::Result<u16, Fail> {
         match self.option {
             0x02 => {
                 let rb = self.u16_at(12);
@@ -1799,7 +1799,7 @@ impl Call<'_, '_> {
     /// `u2KLength + 4`), and `a` with the workspace behind it. The result
     /// goes to `pu1AWorkBase + u2ModLength + 4`, where the parameter table
     /// (Table 43-74) and Figure 43-10 place it.
-    fn quick_dual_mul(&mut self) -> core::result::Result<u16, Fail> {
+    fn quick_dual_mul(&mut self) -> ::core::result::Result<u16, Fail> {
         let ptrs: Vec<u32> = (0..5).map(|i| self.u32_at(4 * i)).collect();
         let len = Self::length(self.u16_at(20), 12)?;
         let klen = Self::length(self.u16_at(22), 4)?;
@@ -1807,7 +1807,7 @@ impl Call<'_, '_> {
         if !(2..=15).contains(&wa) || !(2..=15).contains(&wb) {
             return Err(UNEXPLOITABLE_OPTIONS);
         }
-        let nu1 = |addr: u32| -> core::result::Result<u16, Fail> {
+        let nu1 = |addr: u32| -> ::core::result::Result<u16, Fail> {
             if addr & 0xffff_0000 != NU1_HIGH {
                 return Err(NOT_IN_CRAM);
             }
@@ -1837,7 +1837,7 @@ impl Pukcc {
     fn run(&self, ctx: &mut Ctx<'_>, entry: u32, block: u32) {
         let (mut cram, mut stream) = {
             let mut s = self.state.lock();
-            (core::mem::take(&mut s.cram), s.stream)
+            (::core::mem::take(&mut s.cram), s.stream)
         };
         let mut call = Call {
             ctx,

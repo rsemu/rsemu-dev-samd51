@@ -118,7 +118,7 @@ pub fn sink(link: &Arc<PccLink>) -> Arc<dyn InputSink> {
     }))
 }
 
-fn make_sink(object: &Arc<dyn core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
+fn make_sink(object: &Arc<dyn ::core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
     Some(sink(&Arc::clone(object).downcast::<PccLink>().ok()?))
 }
 

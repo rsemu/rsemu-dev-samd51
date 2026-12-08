@@ -18,7 +18,7 @@ pub static SAMD51J20A: CatalogEntry = CatalogEntry {
     summary: "ATSAMD51J20A: Cortex-M4F up to 120 MHz, 1 MiB flash, 256 KiB SRAM, SERCOM, USB device, \
               TRNG, AES, ICM",
     media: &["firmware"],
-    source: include_str!("../../../machines/samd51j20a.machine"),
+    source: include_str!("../machines/samd51j20a.machine"),
 };
 
 /// The BitBox02: the ATSAMD51J20A board with its secure chip and touch
@@ -30,7 +30,7 @@ pub static BITBOX02: CatalogEntry = CatalogEntry {
     summary: "BitBox02: an ATSAMD51J20A with a provisioned ATECC608A on SERCOM5 and the touch \
               sliders on the PTC",
     media: &["firmware"],
-    source: include_str!("../../../machines/bitbox02.machine"),
+    source: include_str!("../machines/bitbox02.machine"),
 };
 
 /// Add this family's boards, chip templates and built-in images to `c`, and

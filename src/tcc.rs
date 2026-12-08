@@ -679,14 +679,14 @@ impl State {
     fn update(&mut self, shape: &Shape) {
         for x in 0..shape.ccs {
             if x < 4 && self.wave >> (8 + x) & 1 != 0 {
-                core::mem::swap(&mut self.cc[x], &mut self.ccbuf[x]);
+                ::core::mem::swap(&mut self.cc[x], &mut self.ccbuf[x]);
             } else if self.status & (CCBUFV0 << x) != 0 {
                 self.cc[x] = self.ccbuf[x];
             }
             self.status &= !(CCBUFV0 << x);
         }
         if self.wave >> 7 & 1 != 0 {
-            core::mem::swap(&mut self.per, &mut self.perbuf);
+            ::core::mem::swap(&mut self.per, &mut self.perbuf);
         } else if self.status & PERBUFV != 0 {
             self.per = self.perbuf;
         }
@@ -1284,7 +1284,7 @@ impl State {
         let last = self.rf_last[n];
         self.rf_last[n] = v;
         let trend = (v > last) as i8 - (v < last) as i8;
-        let was = core::mem::replace(&mut self.rf_trend[n], trend);
+        let was = ::core::mem::replace(&mut self.rf_trend[n], trend);
         let flag = MC0 << ch | fault_flag;
         let store = |s: &mut State, v: u32| {
             s.cc[ch] = v << d;
@@ -1489,12 +1489,12 @@ impl Tcc {
         }
         let listen = self.listen();
         // The DMA requests, pulses the DMAC latches (§49.6.5.1).
-        let req = core::mem::replace(&mut s.dma_req, 0);
+        let req = ::core::mem::replace(&mut s.dma_req, 0);
         if req & OVF != 0 && listen >> L_DMA_OVF & 1 != 0 {
             let fire = if s.ctrla & DMAOS == 0 {
                 true
             } else {
-                core::mem::replace(&mut s.dmaos, false)
+                ::core::mem::replace(&mut s.dmaos, false)
             };
             if fire {
                 self.pulsed(L_DMA_OVF);

@@ -958,7 +958,7 @@ pub mod ptc {
     ///
     /// # Errors
     ///
-    /// [`crate::Error::Config`] if another kind of host object holds the name.
+    /// [`crate::core::Error::Config`] if another kind of host object holds the name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Electrodes>> {
         hosts.open(KIND, name, Electrodes::new)
     }
@@ -1009,7 +1009,7 @@ pub mod ptc {
         }))
     }
 
-    fn make_sink(object: &Arc<dyn core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
+    fn make_sink(object: &Arc<dyn ::core::any::Any + Send + Sync>) -> Option<Arc<dyn InputSink>> {
         Some(sink(&Arc::clone(object).downcast::<Electrodes>().ok()?))
     }
 }
@@ -1253,9 +1253,9 @@ impl Peripheral for Adc {
             let mut s = self.state.lock();
             let high = level.is_high();
             let (old, inv, ei) = if line == 0 {
-                (core::mem::replace(&mut s.start_in, high), STARTINV, STARTEI)
+                (::core::mem::replace(&mut s.start_in, high), STARTINV, STARTEI)
             } else {
-                (core::mem::replace(&mut s.flush_in, high), FLUSHINV, FLUSHEI)
+                (::core::mem::replace(&mut s.flush_in, high), FLUSHINV, FLUSHEI)
             };
             let inverted = s.evctrl & inv != 0;
             let edge = if inverted { old && !high } else { !old && high };

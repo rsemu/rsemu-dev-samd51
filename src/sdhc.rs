@@ -461,8 +461,8 @@ pub struct Sdhc {
     state: Mutex<State>,
 }
 
-impl core::fmt::Debug for Sdhc {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl ::core::fmt::Debug for Sdhc {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         f.debug_struct("Sdhc")
             .field("slot", &self.slot_name)
             .finish_non_exhaustive()

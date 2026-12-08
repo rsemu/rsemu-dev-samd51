@@ -96,8 +96,8 @@ pub(super) fn gcd_inv(a: &N, m: &N) -> (N, N) {
     while !r1.is_zero() {
         let (q, r) = divrem(&r0, &r1);
         let t = add(&t0, &mulmod(&q, &t1, m));
-        r0 = core::mem::replace(&mut r1, r);
-        t0 = core::mem::replace(&mut t1, t);
+        r0 = ::core::mem::replace(&mut r1, r);
+        t0 = ::core::mem::replace(&mut t1, t);
     }
     (r0, t0)
 }

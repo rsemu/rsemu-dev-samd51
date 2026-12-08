@@ -259,7 +259,7 @@ impl State {
     fn signals(&self) -> u32 {
         let (mut s0, mut s1) = (self.raw_signal(0), self.raw_signal(1));
         if self.mode() != MODE_COUNTER && self.ctrla & SWAP != 0 {
-            core::mem::swap(&mut s0, &mut s1);
+            ::core::mem::swap(&mut s0, &mut s1);
         }
         u32::from(s0) | u32::from(s1) << 1 | u32::from(self.raw_signal(2)) << 2
     }

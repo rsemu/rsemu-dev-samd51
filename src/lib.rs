@@ -64,6 +64,47 @@
 //!
 //! `no_std + alloc`, no `unsafe`.
 
+#![cfg(feature = "dev-samd51")]
+#![cfg_attr(not(feature = "std"), no_std)]
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
+extern crate alloc;
+
+// Path-preserving imports (rsemu docs/split/design.md §1.1). The code here
+// moved out of the rsemu monolith and still names `crate::core::…`,
+// `crate::dev::…` and so on; these resolve those paths to the crates that
+// hold them now. Transitional: the paths can be rewritten to the direct form
+// at leisure.
+#[allow(unused_imports)]
+use rsemu_bus as bus;
+#[allow(unused_imports)]
+use rsemu_core as core;
+#[allow(unused_imports)]
+use rsemu_core::host;
+#[allow(unused_imports)]
+use rsemu_core::machine;
+#[allow(unused_imports)]
+pub(crate) mod cpu {
+    #[cfg(feature = "rsemu-cpu-arm")]
+    pub(crate) use rsemu_cpu_arm as arm;
+}
+#[allow(unused_imports)]
+pub(crate) mod dev {
+    pub(crate) use crate as samd51;
+    pub(crate) use rsemu_core::dev::*;
+    pub(crate) use rsemu_core::dt::fdt;
+    #[cfg(feature = "rsemu-dev-display")]
+    pub(crate) use rsemu_dev_display as display;
+    #[cfg(feature = "rsemu-dev-display")]
+    pub(crate) use rsemu_dev_display::*;
+    #[cfg(feature = "rsemu-dev-secure")]
+    pub(crate) use rsemu_dev_secure as secure;
+    #[cfg(feature = "rsemu-dev-secure")]
+    pub(crate) use rsemu_dev_secure::*;
+    pub(crate) use rsemu_dev_storage as storage;
+    pub(crate) use rsemu_dev_storage::*;
+}
+
 use alloc::vec::Vec;
 
 use crate::core::error::Result;

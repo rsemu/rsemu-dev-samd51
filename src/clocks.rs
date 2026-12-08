@@ -372,8 +372,8 @@ impl State {
     }
 
     fn rates(&self, board: &Board) -> Rates {
-        let generator: [Rational; GENERATORS] = core::array::from_fn(|g| self.generator(board, g, DEPTH));
-        let pch: [Rational; CHANNELS] = core::array::from_fn(|c| {
+        let generator: [Rational; GENERATORS] = ::core::array::from_fn(|g| self.generator(board, g, DEPTH));
+        let pch: [Rational; CHANNELS] = ::core::array::from_fn(|c| {
             let p = self.pchctrl[c];
             match generator.get((p & 0xf) as usize) {
                 Some(rate) if p & CHEN != 0 => *rate,
