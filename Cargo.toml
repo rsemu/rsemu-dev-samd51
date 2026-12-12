@@ -42,6 +42,17 @@ rsemu-dev-display = { version = "0.2", default-features = false, optional = true
 rsemu-dev-secure = { version = "0.2", default-features = false, optional = true }
 purecrypto = { version = "0.10", default-features = false, features = ["hash", "ec", "cipher"], optional = true }
 
+[dev-dependencies]
+# The families the integration tests' catalog composes (tests/common/mod.rs):
+# the Cortex-M4F, the bus fabrics, the SD card and the SPI NOR flash a test
+# hangs on the QSPI, the BitBox02's SH1107 with its panel capture, and its
+# ATECC608A.
+rsemu-cpu-arm = { version = "0.2", features = ["cpu-arm-v7m", "cpu-arm-v7m-fp"] }
+rsemu-bus = { version = "0.2", features = ["bus-spi", "bus-i2c", "bus-uart", "bus-usb"] }
+rsemu-dev-storage = { version = "0.2", features = ["dev-sd-card", "dev-flash-spinor"] }
+rsemu-dev-display = { version = "0.2", features = ["dev-ssd1306"] }
+rsemu-dev-secure = { version = "0.2", features = ["dev-atecc"] }
+
 [features]
 # `std` is a default feature, as in rsemu: `--no-default-features` is the
 # `no_std` build. A dependent names exactly the components it wants; every
