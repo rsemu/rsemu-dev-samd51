@@ -1,4 +1,5 @@
 //! Microchip SAM D5x peripherals (ATSAMD51J20A and its family).
+#![cfg(feature = "dev-samd51")]
 //!
 //! The blocks a SAM D51 is built from, as separate device classes a
 //! `.machine` file places at the addresses the data sheet gives them. Their
@@ -64,7 +65,6 @@
 //!
 //! `no_std + alloc`, no `unsafe`.
 
-#![cfg(feature = "dev-samd51")]
 #![cfg_attr(not(feature = "std"), no_std)]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 

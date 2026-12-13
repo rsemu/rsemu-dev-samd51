@@ -34,10 +34,10 @@ exclude = [
 ]
 
 [dependencies]
-rsemu-core = { version = "0.2.3", default-features = false }
-rsemu-bus = { version = "0.2", default-features = false }
+rsemu-core = { version = "0.2.3", default-features = false, optional = true }
+rsemu-bus = { version = "0.2", default-features = false, optional = true }
 rsemu-cpu-arm = { version = "0.4", default-features = false, optional = true }
-rsemu-dev-storage = { version = "0.2", default-features = false }
+rsemu-dev-storage = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-display = { version = "0.2", default-features = false, optional = true }
 rsemu-dev-secure = { version = "0.2", default-features = false, optional = true }
 purecrypto = { version = "0.10", default-features = false, features = ["hash", "ec", "cipher"], optional = true }
@@ -70,7 +70,7 @@ default = ["std", "dev-samd51"]
 # the board, `dev-sd-card` for the card the SDHC drives, and `purecrypto`
 # (permitted) for the AES and ICM hashes. `no_std +
 # alloc`, no `unsafe`.
-dev-samd51 = ["rsemu-bus/bus-spi", "rsemu-bus/bus-i2c", "rsemu-bus/bus-uart", "rsemu-bus/bus-usb", "rsemu-dev-storage/dev-sd-card", "dep:purecrypto", "rsemu-core/dev-medium"]
+dev-samd51 = ["dep:rsemu-core", "dep:rsemu-bus", "rsemu-bus/bus-spi", "rsemu-bus/bus-i2c", "rsemu-bus/bus-uart", "rsemu-bus/bus-usb", "dep:rsemu-dev-storage", "rsemu-dev-storage/dev-sd-card", "dep:purecrypto", "rsemu-core/dev-medium"]
 
 # The BitBox02 board (machines/bitbox02.machine): the ATSAMD51J20A board with
 # what a BitBox02's firmware needs around it to start -- an ATECC608A on
@@ -96,7 +96,7 @@ machine-samd51j20a = ["rsemu-cpu-arm", "rsemu-cpu-arm/cpu-arm-v7m", "rsemu-cpu-a
 
 # Pulls in `std`. Without it the crate is `no_std + alloc`, which CI builds on
 # every commit — the emulation core must never depend on `std` (ROADMAP.md §0).
-std = ["rsemu-bus/std", "rsemu-core/std", "rsemu-cpu-arm?/std", "rsemu-dev-display?/std", "rsemu-dev-secure?/std", "rsemu-dev-storage/std"]
+std = ["rsemu-bus?/std", "rsemu-core?/std", "rsemu-cpu-arm?/std", "rsemu-dev-display?/std", "rsemu-dev-secure?/std", "rsemu-dev-storage?/std"]
 
 # The optional dependency on `rsemu-cpu-arm`, turned on by the features that need it.
 rsemu-cpu-arm = ["dep:rsemu-cpu-arm"]
