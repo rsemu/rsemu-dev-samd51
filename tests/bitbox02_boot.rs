@@ -29,7 +29,7 @@
 
 mod common;
 
-use crate::common::machine::catalog;
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
@@ -68,7 +68,7 @@ fn the_boot_loader_verifies_the_firmware_through_the_pukcl_and_starts_it() {
         .media
         .insert("firmware", image(&boot, &signed));
     let registry = catalog::registry().expect("a registry");
-    let mut m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("bitbox02 does not realize: {e}"));
     m.run_for(GlobalTime::from_nanos(6_000_000_000))
         .expect("it runs");

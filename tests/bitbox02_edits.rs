@@ -15,7 +15,8 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
+use rsemu_core::machine::Machine;
 
 /// The panel settings `machines/bitbox02.machine` gives for the Nova's
 /// SSD1312 (issue #208).
@@ -62,7 +63,7 @@ fn build(name: &str, text: &str) -> Machine {
         .media
         .insert("firmware", vec![0xff; 0x10_0000]);
     let registry = catalog::registry().expect("a registry");
-    match crate::common::machine::build(name, text, &registry, &options) {
+    match rsemu_core::machine::build(name, text, &registry, &options) {
         Ok(m) => m,
         Err(e) => panic!("{name} does not realize: {e}"),
     }

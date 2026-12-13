@@ -15,8 +15,9 @@ mod common;
 
 use std::sync::Arc;
 
-use crate::common::machine::{BuildOptions, Machine, catalog};
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::machine::{BuildOptions, Machine};
 use rsemu_core::space::MemAttrs;
 
 /// The initial stack pointer: the top of SRAM.
@@ -259,7 +260,7 @@ fn options(program: &[u8]) -> BuildOptions {
 fn build(options: &BuildOptions) -> Machine {
     let entry = catalog::machine("samd51j20a").expect("this build ships the board");
     let registry = catalog::registry().expect("a registry");
-    crate::common::machine::build(entry.name, entry.source, &registry, options)
+    rsemu_core::machine::build(entry.name, entry.source, &registry, options)
         .unwrap_or_else(|e| panic!("samd51j20a does not realize: {e}"))
 }
 

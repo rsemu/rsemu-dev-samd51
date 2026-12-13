@@ -2,7 +2,7 @@
 //!
 //! An SD Host Controller Specification 3.00 register set at `0x45000000`
 //! (SDHC0) driving the `sd.card` in the socket `slot` names
-//! ([`crate::dev::sd::slots`]), by programmed I/O through `BDPR`, by SDMA or
+//! ([`rsemu_dev_storage::sd::slots`]), by programmed I/O through `BDPR`, by SDMA or
 //! by 32-bit ADMA2.
 //!
 //! | Offset | Register |
@@ -66,7 +66,7 @@
 //!
 //! # Time
 //!
-//! **Zero**, as the card model's ([`crate::dev::sd::card`]): a command
+//! **Zero**, as the card model's ([`rsemu_dev_storage::sd::card`]): a command
 //! completes inside the write that issues it, a DMA transfer inside the same
 //! write. `INTCLKS` follows `INTCLKEN`, the dividers are stored, and
 //! `HC2R.EXTUN` completes at once with `SCLKSEL` set.
@@ -93,15 +93,15 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::core::device::{DeviceClass, PropertySpec, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, Place, read_regs, write_regs};
-use crate::dev::sd::card::{Data, Reply, SdCard};
-use crate::dev::sd::slots::{self, Slot};
-use crate::machine::validate::PropSchema;
+use rsemu_core::device::{DeviceClass, PropertySpec, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use crate::periph::{self, Block, Ctx, Peripheral, Place, read_regs, write_regs};
+use rsemu_dev_storage::sd::card::{Data, Reply, SdCard};
+use rsemu_dev_storage::sd::slots::{self, Slot};
+use rsemu_core::machine::validate::PropSchema;
 
 const CLASS_NAME: &str = "samd51.sdhc";
 const STATE_VERSION: u32 = 1;
@@ -1282,7 +1282,7 @@ pub static CLASS: DeviceClass = DeviceClass {
 
 fn build(props: &Props) -> Result<Block<Sdhc>> {
     periph::build(props, |r, props| {
-        let slot_name = r.or("slot", String::from(crate::dev::sd::DEFAULT_SLOT))?;
+        let slot_name = r.or("slot", String::from(rsemu_dev_storage::sd::DEFAULT_SLOT))?;
         Ok(Sdhc {
             slot: slots::attach(props, &slot_name)?,
             slot_name,

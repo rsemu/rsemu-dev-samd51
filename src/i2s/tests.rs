@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     fn i2s() -> (Block<I2s>, Arc<I2sLink>) {
         let hosts = Arc::new(HostObjects::new());

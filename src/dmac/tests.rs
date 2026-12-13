@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
+    use rsemu_core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
     use alloc::sync::Arc;
 
     /// A DMAC on a space with 64 KiB of RAM at 0x20000000.
@@ -139,7 +139,7 @@
         d.poke_n(0x46, 1, EVOE | EVIE | EVACT_TRIG);
         d.poke(0x40, CH_ENABLE);
         event(&d, 0);
-        assert_eq!(crate::core::device::Device::next_event_tick(&d), Some(1), "served a tick later");
+        assert_eq!(rsemu_core::device::Device::next_event_tick(&d), Some(1), "served a tick later");
         let drives = d.shared().run(|p, ctx| {
             p.advance(ctx, 1);
             alloc::format!("{ctx:?}")

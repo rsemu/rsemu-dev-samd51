@@ -44,7 +44,7 @@
 //! ## A link to another device
 //!
 //! `link = "<name>"` puts the USART on one end (`side`, default `"a"`) of a
-//! [`bus::uart`](crate::bus::uart) link instead of a character port: the
+//! [`rsemu_bus::uart`] link instead of a character port: the
 //! serial line runs to another chip on the board — the BitBox02 Nova's
 //! Bluetooth co-processor on SERCOM0 — rather than out of the machine, so
 //! nothing on it is recorded as host input. `port` and `link` are two
@@ -96,7 +96,7 @@
 //! taken are all in the snapshot.
 //!
 //! The DMAC's trigger inputs follow `RXC` and `DRE` as for a port; it serves
-//! a request a tick of its own clock after it rises (`dev::samd51::dmac`),
+//! a request a tick of its own clock after it rises (`crate::dmac`),
 //! far inside a character time.
 //!
 //! # SPI master (§35)
@@ -151,18 +151,18 @@ use alloc::string::ToString;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::bus::i2c::{self, Ack, Address, Direction, I2cBus};
-use crate::bus::spi::{self, ChipSelect, SpiBus};
-use crate::core::device::{DeviceClass, PropertySpec, ResetKind};
-use crate::bus::uart::{LinkEnd, Side, links};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
-use crate::host::chardev::{CharDevice, ports};
-use crate::machine::validate::{PortDir, PropSchema};
+use rsemu_bus::i2c::{self, Ack, Address, Direction, I2cBus};
+use rsemu_bus::spi::{self, ChipSelect, SpiBus};
+use rsemu_core::device::{DeviceClass, PropertySpec, ResetKind};
+use rsemu_bus::uart::{LinkEnd, Side, links};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
+use rsemu_core::host::chardev::{CharDevice, ports};
+use rsemu_core::machine::validate::{PortDir, PropSchema};
 
 const CLASS_NAME: &str = "samd51.sercom";
 /// The snapshot chunk version. Version 3 appended the link's receive frame,
@@ -945,7 +945,7 @@ impl Peripheral for Sercom {
         w.write_u32(s.rx_frame)?;
         w.write_u64(s.rx_end)?;
         w.write_u32(s.rx_held)?;
-        crate::bus::uart::save_in_flight(self.link.as_deref(), w)
+        rsemu_bus::uart::save_in_flight(self.link.as_deref(), w)
     }
 
     fn load(&self, r: &mut ChunkReader<'_>) -> Result<()> {
@@ -990,7 +990,7 @@ impl Peripheral for Sercom {
         s.rx_frame = char_or_none(r.read_u32()?, LOST)?;
         s.rx_end = r.read_u64()?;
         s.rx_held = char_or_none(r.read_u32()?, 0)?;
-        crate::bus::uart::load_in_flight(self.link.as_deref(), r)?;
+        rsemu_bus::uart::load_in_flight(self.link.as_deref(), r)?;
         if let Some((bus, cs)) = self.spi.as_ref()
             && s.ss_low
         {
@@ -1204,7 +1204,7 @@ pub(super) fn build(props: &Props) -> Result<Block<Sercom>> {
 }
 
 /// Snapshot upgrades for `samd51.sercom`, which
-/// `crate::machine::default_migrations` collects.
+/// `rsemu_core::machine::default_migrations` collects.
 ///
 /// # v2 -> v3: a link's receiver and bytes in flight
 ///
@@ -1217,7 +1217,7 @@ pub(super) fn build(props: &Props) -> Result<Block<Sercom>> {
 /// # Errors
 ///
 /// [`Error::State`] if a step is already registered for this class.
-pub fn migrations(migrations: &mut crate::core::state::Migrations) -> Result<()> {
+pub fn migrations(migrations: &mut rsemu_core::state::Migrations) -> Result<()> {
     migrations.register(CLASS_NAME, 2, |r, out| {
         let body = r.take(r.remaining())?;
         out.extend_from_slice(body);

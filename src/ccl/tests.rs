@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     fn ccl() -> Block<Ccl> {
         build(&Props::new()).unwrap()

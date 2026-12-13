@@ -66,14 +66,14 @@
 //! (Apache-2.0, © Microchip Technology Inc.). No emulator source of any
 //! licence was consulted.
 
-use crate::core::device::{DeviceClass, PropertySpec, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, merge};
-use crate::machine::validate::{PortDir, PropSchema};
+use rsemu_core::device::{DeviceClass, PropertySpec, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Peripheral, merge};
+use rsemu_core::machine::validate::{PortDir, PropSchema};
 
 const CLASS_NAME: &str = "samd51.port";
 const STATE_VERSION: u32 = 2;
@@ -475,7 +475,7 @@ impl Peripheral for Port {
     }
 
     fn input(&self, port: &str) -> Option<u32> {
-        if let Some(k) = crate::machine::validate::port_index(port, "ev", 4) {
+        if let Some(k) = rsemu_core::machine::validate::port_index(port, "ev", 4) {
             return Some(EV_INPUT + k);
         }
         if let Some(rest) = port.strip_prefix("fn") {
@@ -590,7 +590,7 @@ impl Peripheral for Port {
             let pmux = r.read_bytes()?;
             let pincfg = r.read_bytes()?;
             if pmux.len() != 16 || pincfg.len() != 32 {
-                return Err(crate::core::error::Error::Config {
+                return Err(rsemu_core::error::Error::Config {
                     at: alloc::string::String::from(CLASS_NAME),
                     message: alloc::string::String::from("the snapshot's pin tables are another size"),
                 });
@@ -641,7 +641,7 @@ fn build(props: &Props) -> Result<Block<Port>> {
     })
 }
 
-fn schema() -> crate::machine::validate::ClassSchema {
+fn schema() -> rsemu_core::machine::validate::ClassSchema {
     let mut s = periph::schema(CLASS_NAME, &[])
         .prop(PropSchema::new("groups", ValueKind::Uint).range(1, MAX_GROUPS as u64))
         .port_bank(alloc::string::String::from("pa"), PortDir::Out, 32)

@@ -95,15 +95,15 @@
 use alloc::format;
 use alloc::sync::{Arc, Weak};
 
-use crate::core::device::{DeviceClass, Export, ExportId, PropertySpec, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::adc::BANDGAP_MV;
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, Shared, merge, read_regs, write_regs};
-use crate::machine::validate::{PortDir, PropSchema};
+use rsemu_core::device::{DeviceClass, Export, ExportId, PropertySpec, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::adc::BANDGAP_MV;
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, Shared, merge, read_regs, write_regs};
+use rsemu_core::machine::validate::{PortDir, PropSchema};
 
 const CLASS_NAME: &str = "samd51.ac";
 const STATE_VERSION: u32 = 1;

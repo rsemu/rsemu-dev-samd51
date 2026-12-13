@@ -1,6 +1,6 @@
 //! The SAM D5x quad SPI interface (`samd51.qspi`; DS60001507N §37).
 //!
-//! A host on a [`bus::spi`](crate::bus::spi) bus (`spi`, at chip select
+//! A host on a [`rsemu_bus::spi`] bus (`spi`, at chip select
 //! `cs`), in either of the modes `CTRLB.MODE` picks.
 //!
 //! | Offset | Register |
@@ -86,15 +86,15 @@
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use crate::bus::spi::{self, ChipSelect, Lines, SpiBus};
-use crate::core::device::{DeviceClass, PropertySpec, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, merge};
-use crate::machine::validate::{PortDir, PropSchema};
+use rsemu_bus::spi::{self, ChipSelect, Lines, SpiBus};
+use rsemu_core::device::{DeviceClass, PropertySpec, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, merge};
+use rsemu_core::machine::validate::{PortDir, PropSchema};
 
 const CLASS_NAME: &str = "samd51.qspi";
 const STATE_VERSION: u32 = 1;

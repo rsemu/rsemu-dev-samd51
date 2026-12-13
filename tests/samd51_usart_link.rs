@@ -20,10 +20,11 @@ mod common;
 
 use std::sync::Arc;
 
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
 use rsemu_bus::uart::{LinkEnd, Side, links};
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::host::chardev::CharDevice;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 
@@ -106,11 +107,11 @@ fn image() -> Vec<u8> {
 }
 
 /// Build the board from `source` with the firmware in flash.
-fn build(source: &str) -> rsemu_core::Result<(Machine, crate::common::machine::BuildOptions)> {
+fn build(source: &str) -> rsemu_core::Result<(Machine, rsemu_core::machine::BuildOptions)> {
     let mut options = catalog::build_options().expect("the catalog agrees with itself");
     options.realize.media.insert("firmware", image());
     let registry = catalog::registry().expect("a registry");
-    let m = crate::common::machine::build("samd51j20a", source, &registry, &options)?;
+    let m = rsemu_core::machine::build("samd51j20a", source, &registry, &options)?;
     Ok((m, options))
 }
 

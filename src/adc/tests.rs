@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     fn adc(props: Props) -> Block<Adc> {
         build(&props).unwrap()
@@ -15,7 +15,7 @@
 
     #[test]
     fn a_single_conversion_takes_its_cycles_and_reads_the_input() {
-        let a = adc(Props::new().with("ain-mv", alloc::vec![crate::core::props::Value::from(1650u64)]));
+        let a = adc(Props::new().with("ain-mv", alloc::vec![rsemu_core::props::Value::from(1650u64)]));
         a.poke_n(0x08, 1, 3); // REFCTRL: INTVCC1, VDDANA = 3.3 V
         a.poke_n(0x2d, 1, RESRDY); // INTENSET
         a.poke_n(0x00, 2, ENABLE);
@@ -39,8 +39,8 @@
         let a = adc(Props::new().with(
             "ain-mv",
             alloc::vec![
-                crate::core::props::Value::from(825u64),
-                crate::core::props::Value::from(1650u64),
+                rsemu_core::props::Value::from(825u64),
+                rsemu_core::props::Value::from(1650u64),
             ],
         ));
         a.poke_n(0x08, 1, 3);
@@ -73,7 +73,7 @@
 
     #[test]
     fn averaging_and_correction() {
-        let a = adc(Props::new().with("ain-mv", alloc::vec![crate::core::props::Value::from(1000u64)]));
+        let a = adc(Props::new().with("ain-mv", alloc::vec![rsemu_core::props::Value::from(1000u64)]));
         a.poke_n(0x08, 1, 3);
         a.poke_n(0x00, 2, ENABLE);
         let one = convert(&a);
@@ -98,7 +98,7 @@
 
     #[test]
     fn the_window_monitor_and_overrun() {
-        let a = adc(Props::new().with("ain-mv", alloc::vec![crate::core::props::Value::from(1650u64)]));
+        let a = adc(Props::new().with("ain-mv", alloc::vec![rsemu_core::props::Value::from(1650u64)]));
         a.poke_n(0x08, 1, 3);
         a.poke_n(0x0c, 2, 1000); // WINLT
         a.poke_n(0x0e, 2, 3000); // WINUT
@@ -141,8 +141,8 @@
         let a = adc(Props::new().with(
             "ain-mv",
             alloc::vec![
-                crate::core::props::Value::from(825u64),
-                crate::core::props::Value::from(1650u64),
+                rsemu_core::props::Value::from(825u64),
+                rsemu_core::props::Value::from(1650u64),
             ],
         ));
         a.poke_n(0x08, 1, 3);
@@ -159,8 +159,8 @@
         let a = adc(Props::new().with(
             "ain-mv",
             alloc::vec![
-                crate::core::props::Value::from(825u64),
-                crate::core::props::Value::from(1650u64),
+                rsemu_core::props::Value::from(825u64),
+                rsemu_core::props::Value::from(1650u64),
             ],
         ));
         a.poke_n(0x08, 1, 3);
@@ -247,7 +247,7 @@
 
     #[test]
     fn the_ptc_balances_the_sensor_against_compensation_and_a_finger_raises_it() {
-        let hosts = Arc::new(crate::core::hosts::HostObjects::new());
+        let hosts = Arc::new(rsemu_core::hosts::HostObjects::new());
         let a = adc(Props::new().with("ptc", "ptc").with_hosts(Arc::clone(&hosts)));
         let e = ptc::open(&hosts, "ptc").unwrap();
         // 0x1234 is 8.33 pF of compensation against 8 pF: just under
@@ -273,10 +273,10 @@
 
     #[test]
     fn the_fingers_are_in_the_snapshot_and_adc1_has_no_ptc() {
-        let hosts = Arc::new(crate::core::hosts::HostObjects::new());
+        let hosts = Arc::new(rsemu_core::hosts::HostObjects::new());
         let a = adc(Props::new().with("ptc", "ptc").with_hosts(Arc::clone(&hosts)));
         ptc::open(&hosts, "ptc").unwrap().set(30, 1500);
-        let other = Arc::new(crate::core::hosts::HostObjects::new());
+        let other = Arc::new(rsemu_core::hosts::HostObjects::new());
         let b = adc(Props::new().with("ptc", "ptc").with_hosts(Arc::clone(&other)));
         periph::round_trip(&a, &b);
         assert_eq!(ptc::open(&other, "ptc").unwrap().levels()[30], 1500);
@@ -287,7 +287,7 @@
     fn properties_are_checked() {
         assert!(build(&Props::new().with("vddana-mv", 20_000u64)).is_err());
         let many: alloc::vec::Vec<_> =
-            (0..17).map(|_| crate::core::props::Value::from(0u64)).collect();
+            (0..17).map(|_| rsemu_core::props::Value::from(0u64)).collect();
         assert!(build(&Props::new().with("ain-mv", many)).is_err());
     }
 

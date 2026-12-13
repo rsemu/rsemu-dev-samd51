@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     fn freqm(msr: u64, rf: u64) -> Block<Freqm> {
         let f = build(&Props::new()).unwrap();

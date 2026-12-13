@@ -96,14 +96,14 @@
 use alloc::string::String;
 use alloc::sync::{Arc, Weak};
 
-use crate::bus::usb::{Completion, DeviceAddress, SetupPacket, Speed, Status, UsbBus, UsbDevice, buses};
-use crate::core::device::{DeviceClass, PropertySpec, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicBool, LockRank, Mutex, Ordering};
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, Shared, merge, read_regs, write_regs};
-use crate::machine::validate::PropSchema;
+use rsemu_bus::usb::{Completion, DeviceAddress, SetupPacket, Speed, Status, UsbBus, UsbDevice, buses};
+use rsemu_core::device::{DeviceClass, PropertySpec, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicBool, LockRank, Mutex, Ordering};
+use crate::periph::{self, Block, Ctx, Peripheral, Shared, merge, read_regs, write_regs};
+use rsemu_core::machine::validate::PropSchema;
 
 const CLASS_NAME: &str = "samd51.usb";
 const STATE_VERSION: u32 = 2;
@@ -809,9 +809,9 @@ fn build(props: &Props) -> Result<Block<Usb>> {
 ///
 /// # Errors
 ///
-/// [`crate::core::error::Error::State`] if a step is already registered for
+/// [`rsemu_core::error::Error::State`] if a step is already registered for
 /// this class.
-pub fn migrations(migrations: &mut crate::core::state::Migrations) -> Result<()> {
+pub fn migrations(migrations: &mut rsemu_core::state::Migrations) -> Result<()> {
     migrations.register(CLASS_NAME, 1, |r, out| {
         let body = r.take(r.remaining())?;
         out.extend_from_slice(body);

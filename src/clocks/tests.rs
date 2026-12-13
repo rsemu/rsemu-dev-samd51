@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     fn clocks() -> Block<Clocks> {
         build(&Props::new().with("xosc0", 12_000_000u64)).unwrap()
@@ -7,12 +7,12 @@
 
     fn win(c: &Block<Clocks>, name: &str, offset: u32, value: u32) {
         let region = c.region(name).unwrap();
-        crate::dev::samd51::periph::region_poke(&region, offset, value);
+        crate::periph::region_poke(&region, offset, value);
     }
 
     fn win_peek(c: &Block<Clocks>, name: &str, offset: u32) -> u32 {
         let region = c.region(name).unwrap();
-        crate::dev::samd51::periph::region_peek(&region, offset)
+        crate::periph::region_peek(&region, offset)
     }
 
     fn hz(r: Rational) -> u64 {

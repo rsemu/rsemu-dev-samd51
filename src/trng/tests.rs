@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     fn trng() -> Block<Trng> {
         build(&Props::new().with("seed", 7u64)).unwrap()

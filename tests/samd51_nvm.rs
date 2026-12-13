@@ -17,9 +17,10 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::device::ResetKind;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 
@@ -188,7 +189,7 @@ fn boot(firmware: Vec<u8>) -> Machine {
     }
     options.realize.media.insert("firmware", firmware);
     let registry = catalog::registry().expect("a registry");
-    crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("samd51j20a does not realize: {e}"))
 }
 

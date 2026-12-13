@@ -68,14 +68,14 @@
 
 use purecrypto::cipher::{Aes128, Aes192, Aes256, BlockCipher};
 
-use crate::core::device::{DeviceClass, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::machine::validate::PortDir;
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
+use rsemu_core::device::{DeviceClass, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use rsemu_core::machine::validate::PortDir;
+use crate::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
 
 const CLASS_NAME: &str = "samd51.aes";
 const STATE_VERSION: u32 = 1;

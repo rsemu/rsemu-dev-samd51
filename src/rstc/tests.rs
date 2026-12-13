@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     #[test]
     fn a_reset_reads_the_cause_that_asked_for_it() {

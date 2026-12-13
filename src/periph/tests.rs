@@ -17,18 +17,18 @@ fn lanes_cover_the_bytes_an_access_touches() {
 /// reach the EIC through a real machine graph.
 #[test]
 fn a_wired_input_pin_receives_its_level() {
-    let mut options = crate::machine::BuildOptions::new();
-    for s in crate::dev::samd51::schemas()
+    let mut options = rsemu_core::machine::BuildOptions::new();
+    for s in crate::schemas()
         .into_iter()
-        .chain(crate::machine::builtin::schemas())
+        .chain(rsemu_core::machine::builtin::schemas())
     {
         options.classes.insert(s);
     }
-    crate::dev::samd51::bind(&mut options.bindings).expect("bindings");
-    crate::machine::builtin::bind(&mut options.bindings).expect("builtins");
-    let mut registry = crate::core::Registry::new();
-    crate::dev::samd51::register_classes(&mut registry).expect("classes");
-    crate::machine::builtin::register(&mut registry).expect("builtins");
+    crate::bind(&mut options.bindings).expect("bindings");
+    rsemu_core::machine::builtin::bind(&mut options.bindings).expect("builtins");
+    let mut registry = rsemu_core::Registry::new();
+    crate::register_classes(&mut registry).expect("classes");
+    rsemu_core::machine::builtin::register(&mut registry).expect("builtins");
     let text = concat!(
         "machine \"m\" {\n",
         "  space mem { width = 32 }\n",
@@ -39,13 +39,13 @@ fn a_wired_input_pin_receives_its_level() {
         "  wire port.extint0 -> eic.extint0\n",
         "}\n"
     );
-    let m = crate::machine::build("t.machine", text, &registry, &options).expect("it builds");
+    let m = rsemu_core::machine::build("t.machine", text, &registry, &options).expect("it builds");
     let mem = m.space("mem").expect("the space");
-    let poke = |addr: u64, width: crate::core::value::Width, v: u64| {
+    let poke = |addr: u64, width: rsemu_core::value::Width, v: u64| {
         mem.write(addr, width, v, MemAttrs::DEFAULT)
             .expect("it answers");
     };
-    use crate::core::value::Width;
+    use rsemu_core::value::Width;
     // EXTINT0 senses a rising edge; the EIC on.
     poke(0x4000_281c, Width::U32, 1);
     poke(0x4000_2800, Width::U8, 2);

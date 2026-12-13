@@ -1,7 +1,7 @@
     use super::*;
-    use crate::core::device::Device;
-    use crate::core::hosts::HostObjects;
-    use crate::host::chardev::CharPort;
+    use rsemu_core::device::Device;
+    use rsemu_core::hosts::HostObjects;
+    use rsemu_core::host::chardev::CharPort;
 
     fn usart() -> (Block<Sercom>, Arc<CharPort>) {
         let hosts = Arc::new(HostObjects::new());
@@ -80,9 +80,9 @@
         selects: Mutex<u32>,
     }
 
-    impl crate::bus::spi::SpiSlave for Echo {
-        fn format(&self) -> crate::bus::spi::Format {
-            crate::bus::spi::Format::DEFAULT
+    impl rsemu_bus::spi::SpiSlave for Echo {
+        fn format(&self) -> rsemu_bus::spi::Format {
+            rsemu_bus::spi::Format::DEFAULT
         }
 
         fn select(&self, selected: bool) {
@@ -104,7 +104,7 @@
         let hosts = Arc::new(HostObjects::new());
         let bus = spi::buses::open(&hosts, "s").unwrap();
         let echo = Arc::new(Echo::default());
-        bus.attach(ChipSelect(1), Arc::clone(&echo) as Arc<dyn crate::bus::spi::SpiSlave>)
+        bus.attach(ChipSelect(1), Arc::clone(&echo) as Arc<dyn rsemu_bus::spi::SpiSlave>)
             .unwrap();
         let props = Props::new()
             .with("spi", "s")
@@ -134,7 +134,7 @@
         inner: Mutex<(u8, [u8; 4], bool)>,
     }
 
-    impl crate::bus::i2c::I2cSlave for Regs {
+    impl rsemu_bus::i2c::I2cSlave for Regs {
         fn address(&self, address: Address, _dir: Direction) -> Ack {
             self.inner.lock().2 = true;
             if address == Address::Seven(0x60) { Ack::Ack } else { Ack::Nack }
@@ -167,7 +167,7 @@
     fn the_i2c_master_writes_and_reads_a_register_file() {
         let hosts = Arc::new(HostObjects::new());
         let bus = i2c::buses::open(&hosts, "i").unwrap();
-        bus.attach(Arc::new(Regs::default()) as Arc<dyn crate::bus::i2c::I2cSlave>)
+        bus.attach(Arc::new(Regs::default()) as Arc<dyn rsemu_bus::i2c::I2cSlave>)
             .unwrap();
         let props = Props::new().with("i2c", "i").with_hosts(Arc::clone(&hosts));
         let b = build(&props).unwrap();
@@ -478,7 +478,7 @@
 
     #[test]
     fn a_v2_snapshot_upgrades_to_v3() {
-        use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+        use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
         let (saved, port) = usart();
         usart_up(&saved);

@@ -64,7 +64,7 @@
 #
 # The two capacitive sliders are eight PTC Y lines (Y20, Y21, Y26-Y31),
 # measured by ADC0 (src/dev/samd51/adc.rs, "The PTC"); a host touches them
-# through the PTC touch port `ptc` (`dev::samd51::adc::ptc`), in
+# through the PTC touch port `ptc` (`rsemu_dev_samd51::adc::ptc`), in
 # femtofarads per line. About 2 pF on a line is a firm touch.
 #
 # ---------------------------------------------------------------------------

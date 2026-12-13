@@ -1,8 +1,8 @@
     use super::*;
-    use crate::bus::usb::{ControlTransfer, host};
-    use crate::core::device::Device;
-    use crate::core::hosts::HostObjects;
-    use crate::core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
+    use rsemu_bus::usb::{ControlTransfer, host};
+    use rsemu_core::device::Device;
+    use rsemu_core::hosts::HostObjects;
+    use rsemu_core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
 
     const DESC: u32 = 0x2000_0000;
     const EP0_OUT: u32 = 0x2000_0100;
@@ -156,7 +156,7 @@
 
     #[test]
     fn a_v1_snapshot_upgrades_to_v2() {
-        use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+        use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
         let (saved, bus, space) = usb();
         interrupt_endpoint(&saved, &bus, &space);

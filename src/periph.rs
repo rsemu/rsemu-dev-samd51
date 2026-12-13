@@ -24,7 +24,7 @@
 //! [`Block`] is the device every class here is: the register decode, the
 //! interrupt and pin outputs, the bus a DMA-capable block masters, and the
 //! lazy-advance contract for a block that runs on a clock — the same
-//! contract `dev::nrf52::periph` gives the nRF52 blocks, from which the lazy
+//! contract `rsemu_dev_nrf52::periph` gives the nRF52 blocks, from which the lazy
 //! plumbing is carried over.
 //!
 //! # Synchronisation
@@ -45,7 +45,7 @@
 //! the block set, and the access answered with a bus error (DS60001507N
 //! §27.5.2.3). A debugger's store is never refused (§27.4.8). A block with
 //! windows that are peripherals of their own names their identifiers itself
-//! ([`Peripheral::window_perid`]). `dev::samd51::pac` has the account.
+//! ([`Peripheral::window_perid`]). `crate::pac` has the account.
 //!
 //! No emulator source of any licence was consulted (`ROADMAP.md` §1).
 
@@ -58,20 +58,20 @@ use alloc::sync::{Arc, Weak};
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::clock::ClockControl;
-use crate::core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind, SinkPin};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::sched::{LazyHandle, LazyLink};
-use crate::core::space::{
+use crate::pac::{PAC_PORT, Pac};
+use rsemu_core::clock::ClockControl;
+use rsemu_core::device::{Device, DeviceClass, Export, ExportId, RealizeCtx, ResetKind, SinkPin};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::machine::realize::{BindCtx, Instance};
+use rsemu_core::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::sched::{LazyHandle, LazyLink};
+use rsemu_core::space::{
     AddressSpace, MemAttrs, MemOps, MemResult, Region, RegionRef, RequesterId,
 };
-use crate::core::state::{ChunkReader, ChunkWriter};
-use crate::core::sync::{AtomicU64, LockRank, Mutex, Ordering};
-use crate::core::wire::{FanIn, Level, WireId, WireSink, WireSource};
-use crate::dev::samd51::pac::{PAC_PORT, Pac};
-use crate::machine::realize::{BindCtx, Instance};
-use crate::machine::validate::{ClassSchema, PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter};
+use rsemu_core::sync::{AtomicU64, LockRank, Mutex, Ordering};
+use rsemu_core::wire::{FanIn, Level, WireId, WireSink, WireSource};
 
 /// How many bytes one peripheral decodes unless it says otherwise: the APB
 /// bridges give each peripheral a 1 KiB slot (DS60001507N §9.2, "Product
@@ -229,7 +229,7 @@ impl Ints {
     ///
     /// As the writer.
     pub fn save(&self, w: &mut ChunkWriter<'_>) -> Result<()> {
-        use crate::core::state::Sink;
+        use rsemu_core::state::Sink;
         w.write_u32(self.en)?;
         w.write_u32(self.flag)
     }
@@ -240,7 +240,7 @@ impl Ints {
     ///
     /// As the reader.
     pub fn load(r: &mut ChunkReader<'_>, valid: u32) -> Result<Ints> {
-        use crate::core::state::Source;
+        use rsemu_core::state::Source;
         Ok(Ints {
             en: r.read_u32()? & valid,
             flag: r.read_u32()? & valid,
@@ -1178,7 +1178,7 @@ pub fn schema(class: &str, lines: &[&str]) -> ClassSchema {
 /// As `make`, or for a property nobody read.
 pub fn build<P: Peripheral>(
     props: &Props,
-    make: impl FnOnce(&mut crate::core::props::Reader<'_>, &Props) -> Result<P>,
+    make: impl FnOnce(&mut rsemu_core::props::Reader<'_>, &Props) -> Result<P>,
 ) -> Result<Block<P>> {
     let mut r = props.reader();
     let p = make(&mut r, props)?;
@@ -1218,7 +1218,7 @@ pub fn boxed<P: Peripheral>(block: Result<Block<P>>) -> Result<Box<dyn Device>> 
 /// what every class's snapshot test does.
 #[cfg(test)]
 pub(crate) fn round_trip<P: Peripheral>(saved: &Block<P>, restored: &Block<P>) {
-    use crate::core::state::{MachineShape, Migrations, StateReader, StateWriter};
+    use rsemu_core::state::{MachineShape, Migrations, StateReader, StateWriter};
 
     let class = saved.class();
     let image = |dev: &Block<P>| {
@@ -1263,7 +1263,7 @@ pub(crate) fn run_for<P: Peripheral>(block: &Block<P>, ticks: u64) {
 #[cfg(test)]
 pub(crate) fn io_of(region: &RegionRef) -> Arc<dyn MemOps> {
     match region.kind() {
-        crate::core::space::RegionKind::Io(ops) => Arc::clone(ops),
+        rsemu_core::space::RegionKind::Io(ops) => Arc::clone(ops),
         other => panic!("not an I/O region: {other:?}"),
     }
 }

@@ -15,8 +15,9 @@ mod common;
 
 use std::sync::Arc;
 
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 use rsemu_dev_samd51::ac::{AC_PORT, Ac};
@@ -176,7 +177,7 @@ fn image(program: &[u8]) -> Vec<u8> {
 
 /// The core's execution engine for this run: the board's default, the
 /// interpreter, unless `RSEMU_V7M_ENGINE` names another.
-fn engine_from_env(options: &mut crate::common::machine::BuildOptions) {
+fn engine_from_env(options: &mut rsemu_core::machine::BuildOptions) {
     if let Ok(engine) = std::env::var("RSEMU_V7M_ENGINE") {
         options
             .resolve
@@ -191,7 +192,7 @@ fn boot(firmware: Vec<u8>) -> Machine {
     engine_from_env(&mut options);
     options.realize.media.insert("firmware", firmware);
     let registry = catalog::registry().expect("a registry");
-    crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("samd51j20a does not realize: {e}"))
 }
 

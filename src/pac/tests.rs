@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     /// SERCOM2 is peripheral 9 on bridge B: PERID 41.
     const SERCOM2: u32 = 41;
@@ -78,8 +78,8 @@
 
     #[test]
     fn a_protected_block_refuses_stores_but_not_its_exempt_registers() {
-        use crate::core::space::MemAttrs;
-        use crate::dev::samd51::sercom;
+        use rsemu_core::space::MemAttrs;
+        use crate::sercom;
 
         let pac = build(&Props::new()).unwrap();
         let s2 = sercom::build(&Props::new()).unwrap();

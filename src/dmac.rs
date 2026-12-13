@@ -56,7 +56,7 @@
 //! again while it stays high — never inside the wire delivery that brought
 //! the request. That is not timing for its own sake: a net that is already
 //! delivering records a nested change and hands it on only once the outer
-//! delivery returns (`core::wire`, "Re-entrancy and cycles"), so a loop run
+//! delivery returns (`rsemu_core::wire`, "Re-entrancy and cycles"), so a loop run
 //! inside the delivery of `trig81` would see the AES's write request still
 //! high after the very beat that dropped it, and feed the engine a block it
 //! had no room for. From the scheduler, every level is where it stands.
@@ -144,14 +144,14 @@
 
 use alloc::vec::Vec;
 
-use crate::core::device::{DeviceClass, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
-use crate::machine::validate::PortDir;
+use rsemu_core::device::{DeviceClass, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
+use rsemu_core::machine::validate::PortDir;
 
 const CLASS_NAME: &str = "samd51.dmac";
 const STATE_VERSION: u32 = 4;
@@ -959,7 +959,7 @@ impl Peripheral for Dmac {
     }
 
     fn input(&self, port: &str) -> Option<u32> {
-        if let Some(k) = crate::machine::validate::port_index(port, "ev", EV_IN_CHANNELS) {
+        if let Some(k) = rsemu_core::machine::validate::port_index(port, "ev", EV_IN_CHANNELS) {
             return Some(EV_INPUT + k);
         }
         let n: u32 = port.strip_prefix("trig")?.parse().ok()?;
@@ -1056,9 +1056,9 @@ impl Peripheral for Dmac {
         self.serve(ctx);
     }
 
-    fn bind(&self, ctx: &crate::machine::realize::BindCtx<'_>) -> Result<()> {
+    fn bind(&self, ctx: &rsemu_core::machine::realize::BindCtx<'_>) -> Result<()> {
         if ctx.space().is_none() {
-            return Err(crate::core::error::Error::Config {
+            return Err(rsemu_core::error::Error::Config {
                 at: alloc::string::String::from(ctx.path()),
                 message: alloc::string::String::from(
                     "a DMAC needs `space = …`: it fetches descriptors and moves data over a bus",
@@ -1137,7 +1137,7 @@ impl Peripheral for Dmac {
             c.suspended = r.read_bool()?;
             c.ongoing = if r.read_bool()? {
                 let b = r.read_bytes()?;
-                let raw: [u8; 16] = b.try_into().map_err(|_| crate::core::error::Error::Config {
+                let raw: [u8; 16] = b.try_into().map_err(|_| rsemu_core::error::Error::Config {
                     at: alloc::string::String::from(CLASS_NAME),
                     message: alloc::string::String::from("a descriptor in the snapshot is not 16 bytes"),
                 })?;

@@ -19,7 +19,7 @@
 //! # Where the numbers come from
 //!
 //! Not from the host: a machine run twice must hash the same (`ROADMAP.md`
-//! §0). The words are [`core::rand::Stream`](crate::core::rand::Stream),
+//! §0). The words are [`rsemu_core::rand::Stream`],
 //! started from [`derive_seed`] of the board's `seed` and this object's path,
 //! so two runs with the same seed read the same words and a reset rewinds
 //! the stream.
@@ -34,19 +34,19 @@
 //! The data-ready event output (`EVCTRL.DATARDYEO`) is storage: no event
 //! system user here consumes it.
 //!
-//! [`Device::next_read_change_tick`]: crate::core::device::Device::next_read_change_tick
+//! [`Device::next_read_change_tick`]: rsemu_core::device::Device::next_read_change_tick
 
 use alloc::sync::Arc;
 
-use crate::core::device::{DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::entropy::EntropyMeter;
-use crate::core::error::Result;
-use crate::core::props::{Props, ValueKind};
-use crate::core::rand::{Stream, derive_seed};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, merge};
-use crate::machine::validate::PropSchema;
+use rsemu_core::device::{DeviceClass, Export, ExportId, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::entropy::EntropyMeter;
+use rsemu_core::error::Result;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::rand::{Stream, derive_seed};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, merge};
+use rsemu_core::machine::validate::PropSchema;
 
 const CLASS_NAME: &str = "samd51.trng";
 const STATE_VERSION: u32 = 1;

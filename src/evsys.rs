@@ -58,14 +58,14 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{DeviceClass, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
-use crate::machine::validate::PortDir;
+use rsemu_core::device::{DeviceClass, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Peripheral, merge, read_regs, write_regs};
+use rsemu_core::machine::validate::PortDir;
 
 const CLASS_NAME: &str = "samd51.evsys";
 const STATE_VERSION: u32 = 2;
@@ -312,7 +312,7 @@ impl Peripheral for Evsys {
     }
 
     fn input(&self, port: &str) -> Option<u32> {
-        crate::machine::validate::port_index(port, "gen", GENERATORS).filter(|&g| g != 0)
+        rsemu_core::machine::validate::port_index(port, "gen", GENERATORS).filter(|&g| g != 0)
     }
 
     fn set_input(&self, ctx: &mut Ctx<'_>, line: u32, level: Level) {

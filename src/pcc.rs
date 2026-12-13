@@ -64,16 +64,16 @@ use alloc::collections::VecDeque;
 use alloc::string::String;
 use alloc::sync::Arc;
 
-use crate::core::device::{DeviceClass, ResetKind};
-use crate::core::error::Result;
-use crate::core::hosts::{HostKind, HostObjects};
-use crate::core::props::{Props, ValueKind};
-use crate::core::record::{Channel, FnSink, InputSink};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU32, LockRank, Mutex, Ordering};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, merge};
-use crate::machine::validate::{PortDir, PropSchema};
+use rsemu_core::device::{DeviceClass, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::hosts::{HostKind, HostObjects};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::record::{Channel, FnSink, InputSink};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU32, LockRank, Mutex, Ordering};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Peripheral, merge};
+use rsemu_core::machine::validate::{PortDir, PropSchema};
 
 const CLASS_NAME: &str = "samd51.pcc";
 const STATE_VERSION: u32 = 2;
@@ -447,7 +447,7 @@ impl Peripheral for Pcc {
             "clk" => Some(L_CLK),
             "den1" => Some(L_DEN1),
             "den2" => Some(L_DEN2),
-            _ => crate::machine::validate::port_index(port, "d", 14).map(|n| L_DATA + n),
+            _ => rsemu_core::machine::validate::port_index(port, "d", 14).map(|n| L_DATA + n),
         }
     }
 

@@ -5,7 +5,7 @@
 
 // Every board is optional; a build with none still compiles this module.
 #[allow(unused_imports)]
-use crate::machine::{BuiltinImage, Catalog, CatalogEntry};
+use rsemu_core::machine::{BuiltinImage, Catalog, CatalogEntry};
 
 /// A Microchip ATSAMD51J20A, the BitBox02's part: a Cortex-M4F that boots
 /// straight from flash at zero on the 48 MHz DFLL, with SERCOM0 as the
@@ -41,19 +41,19 @@ pub static BITBOX02: CatalogEntry = CatalogEntry {
 /// If a board or template of the same name and different text is already in
 /// the catalog, or registering a family fails.
 #[allow(unused_variables)]
-pub(crate) fn register(c: &mut Catalog) -> crate::core::Result<()> {
+pub(crate) fn register(c: &mut Catalog) -> rsemu_core::Result<()> {
     #[cfg(feature = "machine-samd51j20a")]
     {
-        crate::cpu::arm::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_arm::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&SAMD51J20A)?;
     }
     #[cfg(feature = "machine-bitbox02")]
     {
-        crate::cpu::arm::register(c)?;
-        crate::dev::display::register(c)?;
-        crate::dev::secure::register(c)?;
-        crate::dev::storage::register(c)?;
+        rsemu_cpu_arm::register(c)?;
+        rsemu_dev_display::register(c)?;
+        rsemu_dev_secure::register(c)?;
+        rsemu_dev_storage::register(c)?;
         c.add_machine(&BITBOX02)?;
     }
     Ok(())

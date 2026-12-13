@@ -107,15 +107,15 @@
 //! DFP's `component/tc.h` (Apache-2.0, © Microchip Technology Inc.). No
 //! emulator source of any licence was consulted.
 
-use crate::core::device::{DeviceClass, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU32, LockRank, Mutex, Ordering};
-use crate::core::wire::Level;
-use crate::dev::samd51::counter::{Edge, Slope};
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, merge, read_regs, write_regs};
-use crate::machine::validate::PortDir;
+use rsemu_core::device::{DeviceClass, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU32, LockRank, Mutex, Ordering};
+use rsemu_core::wire::Level;
+use crate::counter::{Edge, Slope};
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, merge, read_regs, write_regs};
+use rsemu_core::machine::validate::PortDir;
 
 const CLASS_NAME: &str = "samd51.tc";
 const STATE_VERSION: u32 = 3;

@@ -46,7 +46,7 @@ No emulator source of any licence was consulted, and no vendor driver
 
 ## How the model is put together
 
-`src/dev/samd51/periph.rs` is the shape the SAM D5x blocks share, written
+`src/periph.rs` is the shape the SAM D5x blocks share, written
 once. Their registers are packed 8-, 16- and 32-bit fields — a SERCOM's
 `INTENCLR`, `INTENSET` and `INTFLAG` sit in one word — so a store is
 decoded **by byte lane** and never merged into a read-back of the whole
@@ -89,7 +89,7 @@ for `USERm`, is wired to the block that acts on it: `PORT_EV0-3`, the DMAC's cha
 `EV0`/`EV1` and match-channel inputs, each TC's `EVU`. A channel passes its
 generator straight through on the asynchronous path, or detects the edges
 `EDGSEL` asks for and pulses its users, setting `EVD`. Users act at once,
-so `OVR` never rises. `src/dev/samd51/evsys.rs` has the account.
+so `OVR` never rises. `src/evsys.rs` has the account.
 
 The TCs' and TCCs' waveform outputs `WO[x]` are wired to the PORT's
 peripheral-function inputs — `fne_pa4` is function E on PA04, `TC0/WO[0]` —
@@ -192,10 +192,10 @@ balance. The numbers are the model's, chosen so the library's own tuning
 behaves as on a part: with a constant zero it walks the compensation down
 nibble by nibble, with this response it keeps its first setting and scans,
 and a 2 pF finger for a third of a second is a tap the firmware acts on.
-`src/dev/samd51/adc.rs` ("The PTC") has the detail.
+`src/adc.rs` ("The PTC") has the detail.
 
 A finger is a host input: `adc0`'s `ptc` property names a touch port
-(`dev::samd51::adc::ptc`), femtofarads per Y line, which crosses into the
+(`rsemu_dev_samd51::adc::ptc`), femtofarads per Y line, which crosses into the
 machine through the record/replay seam and is in the snapshot.
 
 ## The BitBox02
@@ -284,7 +284,7 @@ two binaries). The GF(2ⁿ) services are checked against RFC 6979's K-163
 and B-163 signatures, CRT against an RSA decryption, and the deterministic
 `Rng` against FIPS 186-2's own example of its `G` function.
 
-`src/dev/samd51/pukcc.rs` lists every service and the choices the sources
+`src/pukcc.rs` lists every service and the choices the sources
 leave to the model: a computed point comes back with `Z = 1`, a valid
 projective representation of it; the fast reduction's constant `Cns` is the
 model's own, since no service reads it and the data sheet does not define

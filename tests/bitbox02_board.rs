@@ -31,8 +31,9 @@
 
 mod common;
 
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 use rsemu_dev_samd51::adc::ptc;
@@ -71,13 +72,14 @@ fn image(signed: &[u8]) -> Vec<u8> {
     image
 }
 
-fn boot(firmware: Vec<u8>) -> (Machine, crate::common::machine::BuildOptions) {
+fn boot(firmware: Vec<u8>) -> (Machine, rsemu_core::machine::BuildOptions) {
     let entry = catalog::machine("bitbox02").expect("this build ships the board");
     let mut options = catalog::build_options().expect("the catalog agrees with itself");
-    crate::common::host::display::panel::capture::install(&mut options).expect("the panel capture");
+    rsemu_dev_display::lcd::panel_display::capture::install(&mut options)
+        .expect("the panel capture");
     options.realize.media.insert("firmware", firmware);
     let registry = catalog::registry().expect("a registry");
-    let machine = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let machine = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("bitbox02 does not realize: {e}"));
     (machine, options)
 }
@@ -150,12 +152,8 @@ fn a_released_firmware_reaches_its_main_loop_and_takes_a_tap() {
     assert_glass_shows(&mut tapped, &options, true);
 }
 
-fn assert_glass_shows(
-    m: &mut Machine,
-    options: &crate::common::machine::BuildOptions,
-    turned: bool,
-) {
-    let scanout = crate::common::host::display::panel::capture::take(&options.realize.hosts)
+fn assert_glass_shows(m: &mut Machine, options: &rsemu_core::machine::BuildOptions, turned: bool) {
+    let scanout = rsemu_dev_display::lcd::panel_display::capture::take(&options.realize.hosts)
         .expect("the board has a panel");
     // The panel holds the last frame the firmware sent and SRAM the one it
     // is drawing, so they agree between a redraw and its send. The screens
@@ -240,7 +238,7 @@ fn sd_size_gives_the_board_a_blank_card() {
     flash[0x400..].copy_from_slice(&[0xfe, 0xe7]);
     options.realize.media.insert("firmware", flash);
     let registry = catalog::registry().expect("a registry");
-    let m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("bitbox02 does not realize: {e}"));
     let door = rsemu_core::dev::medium::attached_at(&m, "sdcard").expect("the socket");
     assert_eq!(door.bay("card").unwrap().medium.unwrap().capacity, 32 << 20);

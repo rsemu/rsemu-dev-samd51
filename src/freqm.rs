@@ -56,16 +56,16 @@
 use alloc::string::{String, ToString};
 use alloc::sync::Weak;
 
-use crate::core::clock::Rational;
-use crate::core::device::{DeviceClass, PropertySpec, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::dev::samd51::clocks::{CLOCKS_PORT, Clocks};
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, Shared, merge, read_regs, write_regs};
-use crate::machine::realize::BindCtx;
-use crate::machine::validate::PropSchema;
+use rsemu_core::clock::Rational;
+use rsemu_core::device::{DeviceClass, PropertySpec, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use crate::clocks::{CLOCKS_PORT, Clocks};
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, Shared, merge, read_regs, write_regs};
+use rsemu_core::machine::realize::BindCtx;
+use rsemu_core::machine::validate::PropSchema;
 
 const CLASS_NAME: &str = "samd51.freqm";
 const STATE_VERSION: u32 = 1;

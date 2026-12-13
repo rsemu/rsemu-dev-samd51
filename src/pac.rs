@@ -60,14 +60,14 @@
 
 use alloc::sync::{Arc, Weak};
 
-use crate::core::device::{DeviceClass, Export, ExportId, ResetKind};
+use rsemu_core::device::{DeviceClass, Export, ExportId, ResetKind};
 #[cfg(any(doc, test))]
-use crate::core::error::BusError;
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral, Shared};
+use rsemu_core::error::BusError;
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use crate::periph::{self, Block, Ctx, Peripheral, Shared};
 
 const CLASS_NAME: &str = "samd51.pac";
 const STATE_VERSION: u32 = 2;
@@ -231,7 +231,7 @@ impl Peripheral for Pac {
     }
 
     fn announce(&self, ctx: &mut Ctx<'_>) {
-        ctx.drive(0, crate::core::wire::Level::Low);
+        ctx.drive(0, rsemu_core::wire::Level::Low);
     }
 
     fn export(&self, which: ExportId) -> Option<Export> {
@@ -291,7 +291,7 @@ fn build(props: &Props) -> Result<Block<Pac>> {
 glue!(
     build,
     periph::schema(CLASS_NAME, &[periph::IRQ_PIN])
-        .port("ev-accerr", crate::machine::validate::PortDir::Out)
+        .port("ev-accerr", rsemu_core::machine::validate::PortDir::Out)
 );
 
 #[cfg(test)]

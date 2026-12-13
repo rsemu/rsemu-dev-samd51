@@ -145,18 +145,18 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use crate::core::device::{DeviceClass, MachineReset, PropertySpec, RealizeCtx, ResetKind};
-use crate::core::error::{BusError, Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::rand::{Stream, derive_seed};
-use crate::core::space::{
+use rsemu_core::device::{DeviceClass, MachineReset, PropertySpec, RealizeCtx, ResetKind};
+use rsemu_core::error::{BusError, Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::rand::{Stream, derive_seed};
+use rsemu_core::space::{
     Mapping, MemAttrs, MemOps, MemResult, Perms, RamStore, Region, RegionRef,
 };
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, merge};
-use crate::machine::validate::{PortDir, PropSchema};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, merge};
+use rsemu_core::machine::validate::{PortDir, PropSchema};
 
 const CLASS_NAME: &str = "samd51.nvmctrl";
 const STATE_VERSION: u32 = 2;
@@ -1312,8 +1312,8 @@ fn build(props: &Props) -> Result<Block<Nvmctrl>> {
                 message: format!("a {size}-byte array is not two banks of whole 8 KiB blocks"),
             });
         }
-        let image = r.optional_media("image")?.map(crate::core::props::Media::to_bytes);
-        let user = r.optional_media("user-image")?.map(crate::core::props::Media::to_bytes);
+        let image = r.optional_media("image")?.map(rsemu_core::props::Media::to_bytes);
+        let user = r.optional_media("user-image")?.map(rsemu_core::props::Media::to_bytes);
         let seed = r.or("seed", 1u64)?;
         Nvmctrl::new(size, seed, image.as_deref(), user.as_deref())
     })

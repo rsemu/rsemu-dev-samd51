@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::device::Device;
+    use rsemu_core::device::Device;
 
     fn rtc() -> Block<Rtc> {
         build(&Props::new()).unwrap()

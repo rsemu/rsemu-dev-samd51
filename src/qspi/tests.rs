@@ -1,7 +1,7 @@
     use super::*;
-    use crate::bus::spi::{Format, SpiSlave};
-    use crate::core::device::Device;
-    use crate::core::hosts::HostObjects;
+    use rsemu_bus::spi::{Format, SpiSlave};
+    use rsemu_core::device::Device;
+    use rsemu_core::hosts::HostObjects;
 
     /// A slave that records every byte and select, and answers a counter.
     #[derive(Debug, Default)]
@@ -42,7 +42,7 @@
         let r = q.region("mem").unwrap();
         let mut b = [0u8; 4];
         periph::io_of(&r)
-            .read(u64::from(addr), &mut b[..len], crate::core::space::MemAttrs::DEFAULT)
+            .read(u64::from(addr), &mut b[..len], rsemu_core::space::MemAttrs::DEFAULT)
             .unwrap();
         u32::from_le_bytes(b)
     }

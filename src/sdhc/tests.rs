@@ -1,8 +1,8 @@
     use super::*;
-    use crate::core::device::Device;
-    use crate::core::hosts::HostObjects;
-    use crate::core::space::{AddressSpace, RequesterId};
-    use crate::dev::sd::card::{BusMode, Identity, IdentityText};
+    use rsemu_core::device::Device;
+    use rsemu_core::hosts::HostObjects;
+    use rsemu_core::space::{AddressSpace, RequesterId};
+    use rsemu_dev_storage::sd::card::{BusMode, Identity, IdentityText};
 
     fn card() -> Arc<SdCard> {
         let id = Identity::new(
@@ -102,10 +102,10 @@
 
     fn bus() -> Arc<AddressSpace> {
         let space = Arc::new(AddressSpace::new("mem", 32));
-        let ram = Arc::new(crate::core::space::RamStore::new(0x1_0000));
+        let ram = Arc::new(rsemu_core::space::RamStore::new(0x1_0000));
         space
             .topology()
-            .map(crate::core::space::Region::ram("ram", ram), 0)
+            .map(rsemu_core::space::Region::ram("ram", ram), 0)
             .unwrap();
         space
     }
@@ -123,7 +123,7 @@
             v.extend_from_slice(&addr.to_le_bytes());
             v
         };
-        let a = crate::core::space::MemAttrs::DEFAULT;
+        let a = rsemu_core::space::MemAttrs::DEFAULT;
         space.write_bytes(0x100, &line(0x25, 512, 0x1000), a).unwrap();
         space.write_bytes(0x108, &line(0x31, 0, 0x200), a).unwrap();
         space.write_bytes(0x200, &line(0x23, 512, 0x3000), a).unwrap();
@@ -167,7 +167,7 @@
         let mut want = alloc::vec![0u8; 1024];
         c.unwrap().read_media(0, &mut want).unwrap();
         let mut got = alloc::vec![0u8; 1024];
-        space.read_bytes(0x0f00, &mut got, crate::core::space::MemAttrs::DEFAULT).unwrap();
+        space.read_bytes(0x0f00, &mut got, rsemu_core::space::MemAttrs::DEFAULT).unwrap();
         assert_eq!(got, want);
     }
 

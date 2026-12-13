@@ -25,14 +25,14 @@
 
 use alloc::sync::Arc;
 
-use crate::core::device::{DeviceClass, MachineReset, RealizeCtx, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral};
-use crate::machine::validate::PortDir;
+use rsemu_core::device::{DeviceClass, MachineReset, RealizeCtx, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Peripheral};
+use rsemu_core::machine::validate::PortDir;
 
 const CLASS_NAME: &str = "samd51.rstc";
 const STATE_VERSION: u32 = 1;

@@ -5,7 +5,7 @@
 //! published vector fits, values from Python's own integers.
 
 use super::*;
-use crate::core::device::Device;
+use rsemu_core::device::Device;
 use alloc::vec::Vec;
 
 fn hex(s: &str) -> Vec<u8> {

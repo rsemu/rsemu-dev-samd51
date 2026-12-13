@@ -27,9 +27,10 @@ mod common;
 
 use std::sync::Arc;
 
-use crate::common::machine::{Machine, catalog};
+use crate::common::catalog;
 use rsemu_core::clock::GlobalTime;
 use rsemu_core::host::chardev::{CharPort, ports};
+use rsemu_core::machine::Machine;
 use rsemu_core::space::MemAttrs;
 use rsemu_core::value::Width;
 
@@ -577,7 +578,7 @@ fn image(program: &[u8], handlers: &[(usize, u32)]) -> Vec<u8> {
 /// The core's execution engine for this run: the board's default, the
 /// interpreter, unless `RSEMU_V7M_ENGINE` names another — which is how every
 /// test in this file is run again under `engine = "jit"` and `"jit-host"`.
-fn engine_from_env(options: &mut crate::common::machine::BuildOptions) {
+fn engine_from_env(options: &mut rsemu_core::machine::BuildOptions) {
     if let Ok(engine) = std::env::var("RSEMU_V7M_ENGINE") {
         options
             .resolve
@@ -598,7 +599,7 @@ fn boot_seeded(firmware: Vec<u8>, seed: Option<u64>) -> (Machine, Arc<CharPort>)
     }
     options.realize.media.insert("firmware", firmware);
     let registry = catalog::registry().expect("a registry");
-    let machine = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let machine = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("samd51j20a does not realize: {e}"));
     let port = ports::open(&options.realize.hosts, "console").expect("SERCOM0 opened it");
     (machine, port)
@@ -755,7 +756,7 @@ fn the_usb_device_is_reset_and_enumeration_starts() {
     options.realize.media.insert("firmware", image(&USB, &[]));
     let bus = buses::open(&options.realize.hosts, "usb", 1).expect("a USB bus");
     let registry = catalog::registry().expect("a registry");
-    let mut m = crate::common::machine::build(entry.name, entry.source, &registry, &options)
+    let mut m = rsemu_core::machine::build(entry.name, entry.source, &registry, &options)
         .unwrap_or_else(|e| panic!("samd51j20a does not realize: {e}"));
 
     assert!(!bus.connected(0), "detached out of reset");

@@ -186,16 +186,16 @@
 //! `samd51j20a.h` (Apache-2.0, © Microchip Technology Inc.). No emulator
 //! source of any licence was consulted.
 
-use crate::core::device::{DeviceClass, Export, ExportId, PropertySpec, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{
+use rsemu_core::device::{DeviceClass, Export, ExportId, PropertySpec, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{
     self, Block, Ctx, Ints, Peripheral, Shared, merge, read_regs, write_regs,
 };
-use crate::machine::validate::{PortDir, PropSchema};
+use rsemu_core::machine::validate::{PortDir, PropSchema};
 
 use alloc::format;
 use alloc::sync::{Arc, Weak};
@@ -933,17 +933,17 @@ impl Electrodes {
 /// The build's named PTC touch ports — the same rendezvous `keypad::keys`
 /// and `ft6x06::touch` use: a name travels from the machine file into
 /// ADC0's constructor, and the host and the device resolve it against the
-/// build's own [`HostObjects`](crate::core::hosts::HostObjects).
+/// build's own [`HostObjects`](rsemu_core::hosts::HostObjects).
 pub mod ptc {
     use super::{Electrodes, PTC_LINES};
     use alloc::string::String;
     use alloc::sync::Arc;
     use alloc::vec::Vec;
 
-    use crate::core::error::Result;
-    use crate::core::hosts::{HostKind, HostObjects};
-    use crate::core::props::Props;
-    use crate::core::record::{Channel, FnSink, InputSink};
+    use rsemu_core::error::Result;
+    use rsemu_core::hosts::{HostKind, HostObjects};
+    use rsemu_core::props::Props;
+    use rsemu_core::record::{Channel, FnSink, InputSink};
 
     /// The kind a touch port is filed under in a build's [`HostObjects`].
     pub const KIND: HostKind = HostKind::door("ptc", make_sink);
@@ -958,7 +958,7 @@ pub mod ptc {
     ///
     /// # Errors
     ///
-    /// [`crate::core::Error::Config`] if another kind of host object holds the name.
+    /// [`rsemu_core::Error::Config`] if another kind of host object holds the name.
     pub fn open(hosts: &HostObjects, name: &str) -> Result<Arc<Electrodes>> {
         hosts.open(KIND, name, Electrodes::new)
     }
@@ -1604,7 +1604,7 @@ fn build(props: &Props) -> Result<Block<Adc>> {
         };
         let electrodes = match r.optional_str("ptc")? {
             Some(_) if client => {
-                return Err(crate::core::error::Error::Config {
+                return Err(rsemu_core::error::Error::Config {
                     at: alloc::string::String::from(CLASS_NAME),
                     message: alloc::string::String::from(
                         "`ptc` is ADC0's: ADC1 has no touch block (ADC1_TOUCH_IMPLEMENTED is 0)",

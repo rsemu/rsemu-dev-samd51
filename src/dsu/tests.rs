@@ -1,5 +1,5 @@
     use super::*;
-    use crate::core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
+    use rsemu_core::space::{AddressSpace, MemAttrs, RamStore, Region, RequesterId};
     use alloc::sync::Arc;
 
     #[test]

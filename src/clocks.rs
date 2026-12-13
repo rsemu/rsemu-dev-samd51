@@ -98,16 +98,16 @@ use alloc::string::{String, ToString};
 use alloc::sync::{Arc, Weak};
 use alloc::vec::Vec;
 
-use crate::core::clock::{ClockControl, DomainId, Rational};
-use crate::core::device::{DeviceClass, Export, ExportId, PropertySpec, ResetKind};
-use crate::core::error::{Error, Result};
-use crate::core::props::{Props, ValueKind};
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, Shared, merge};
-use crate::machine::realize::BindCtx;
-use crate::machine::validate::PropSchema;
+use rsemu_core::clock::{ClockControl, DomainId, Rational};
+use rsemu_core::device::{DeviceClass, Export, ExportId, PropertySpec, ResetKind};
+use rsemu_core::error::{Error, Result};
+use rsemu_core::props::{Props, ValueKind};
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, Shared, merge};
+use rsemu_core::machine::realize::BindCtx;
+use rsemu_core::machine::validate::PropSchema;
 
 const CLASS_NAME: &str = "samd51.clocks";
 const STATE_VERSION: u32 = 1;
@@ -1032,7 +1032,7 @@ glue!(
         .prop(PropSchema::new("xosc32k", ValueKind::Bool))
         .prop(PropSchema::new("reference", ValueKind::Uint))
         .prop(PropSchema::new("outputs", ValueKind::Map))
-        .port("rtc1k", crate::machine::validate::PortDir::Out)
+        .port("rtc1k", rsemu_core::machine::validate::PortDir::Out)
         .region("oscctrl")
         .region("osc32kctrl")
         .region("gclk")

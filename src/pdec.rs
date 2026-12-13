@@ -92,14 +92,14 @@
 
 use alloc::string::String;
 
-use crate::core::device::{DeviceClass, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{AtomicU32, LockRank, Mutex, Ordering};
-use crate::core::wire::Level;
-use crate::dev::samd51::periph::{self, Block, Ctx, Ints, Peripheral, merge, read_regs, write_regs};
-use crate::machine::validate::PortDir;
+use rsemu_core::device::{DeviceClass, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{AtomicU32, LockRank, Mutex, Ordering};
+use rsemu_core::wire::Level;
+use crate::periph::{self, Block, Ctx, Ints, Peripheral, merge, read_regs, write_regs};
+use rsemu_core::machine::validate::PortDir;
 
 const CLASS_NAME: &str = "samd51.pdec";
 const STATE_VERSION: u32 = 1;
@@ -809,7 +809,7 @@ impl Peripheral for Pdec {
     }
 
     fn input(&self, port: &str) -> Option<u32> {
-        use crate::machine::validate::port_index;
+        use rsemu_core::machine::validate::port_index;
         if let Some(n) = port_index(port, "qdi", 3) {
             return Some(L_QDI + n);
         }

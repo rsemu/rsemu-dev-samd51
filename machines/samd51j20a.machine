@@ -39,7 +39,7 @@
 # a card; without one the socket holds a blank card of `sd-size` bytes, or is
 # empty when that is 0 (the default). A host swaps the card through the
 # socket's removable-media door (`rsemu monitor`'s `insert sdcard card.img`,
-# `dev::medium::MediaPort`); the card that goes in is as large as its image,
+# `rsemu_core::dev::medium::MediaPort`); the card that goes in is as large as its image,
 # whatever `sd-size` says. A board built on this one sets its own default by
 # re-declaring the param (`param sd-size = 32M`), and `-p sd-size=…` beats both.
 #

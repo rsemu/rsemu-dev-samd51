@@ -17,12 +17,12 @@
 //! `component/ramecc.h` (Apache-2.0, © Microchip Technology Inc.). No
 //! emulator source of any licence was consulted.
 
-use crate::core::device::{DeviceClass, ResetKind};
-use crate::core::error::Result;
-use crate::core::props::Props;
-use crate::core::state::{ChunkReader, ChunkWriter, Sink, Source};
-use crate::core::sync::{LockRank, Mutex};
-use crate::dev::samd51::periph::{self, Block, Ctx, Peripheral};
+use rsemu_core::device::{DeviceClass, ResetKind};
+use rsemu_core::error::Result;
+use rsemu_core::props::Props;
+use rsemu_core::state::{ChunkReader, ChunkWriter, Sink, Source};
+use rsemu_core::sync::{LockRank, Mutex};
+use crate::periph::{self, Block, Ctx, Peripheral};
 
 const CLASS_NAME: &str = "samd51.ramecc";
 const STATE_VERSION: u32 = 1;
