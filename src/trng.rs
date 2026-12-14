@@ -213,7 +213,8 @@ impl Peripheral for Trng {
         let evctrl = r.read_u32()? & 1;
         let ints = Ints::load(r, DATARDY)?;
         let data = r.read_u32()?;
-        let mut stream = Stream::new(0);
+        // Snapshots hold the cursor. Keep the seed set at realize for reset.
+        let mut stream = self.state.lock().stream;
         stream.load(r)?;
         let due = r.read_u64()?;
         let tick = r.read_u64()?;

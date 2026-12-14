@@ -51,11 +51,19 @@
     }
 
     #[test]
-    fn a_snapshot_round_trips() {
+    fn a_snapshot_restores_the_current_word_and_the_reset_sequence() {
         let a = trng();
         a.poke_n(CTRLA, 1, ENABLE);
-        periph::run_for(&a, 200);
+        periph::run_for(&a, WORD_TICKS);
+        let first = a.peek(DATA);
+        periph::run_for(&a, WORD_TICKS + 32);
         let b = trng();
         periph::round_trip(&a, &b);
         assert_eq!(b.debug_peek_n(DATA, 4), a.debug_peek_n(DATA, 4));
+        for t in [&a, &b] {
+            t.reset(ResetKind::Warm);
+            t.poke_n(CTRLA, 1, ENABLE);
+            periph::run_for(t, WORD_TICKS);
+            assert_eq!(t.peek(DATA), first);
+        }
     }
